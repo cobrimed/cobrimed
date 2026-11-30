@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cobrimed — Nova senha</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--cream:#FAFAF6;--white:#FFFFFF;--sand:#F5F0E8;--accent:#1F6B5E;--accent-l:#8FD3C0;--navy:#0C3B38;--navy2:#14504B;--text:#0E1F1D;--text2:#2D3B39;--text3:#5E6E6A;--border:#E8E2D4;--border2:#D8D0BC;--green:#1A7A4A;--green-bg:rgba(26,122,74,0.08);--red:#C0392B;--red-bg:rgba(192,57,43,0.08)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;display:grid;grid-template-columns:1fr 1fr;-webkit-font-smoothing:antialiased}
+.left-panel{background:var(--navy);display:flex;flex-direction:column;justify-content:space-between;padding:48px;position:relative;overflow:hidden}
+.left-panel::before{content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(143,211,192,0.10) 0%,transparent 65%);pointer-events:none}
+.left-logo{font-size:18px;font-weight:700;color:var(--white);letter-spacing:.04em;text-decoration:none;display:inline-block}
+.left-logo span{color:var(--accent-l)}
+.left-content{position:relative;z-index:1}
+.left-quote{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,3vw,42px);font-weight:600;font-style:italic;color:var(--white);line-height:1.25;margin-bottom:24px}
+.left-quote span{color:var(--accent-l)}
+.left-sub{font-size:15px;color:rgba(255,255,255,0.6);line-height:1.65;max-width:340px}
+.left-stats{display:flex;gap:32px;position:relative;z-index:1}
+.ls-n{font-size:26px;font-weight:700;color:var(--accent-l);line-height:1;margin-bottom:4px}
+.ls-l{font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:.1em}
+.right-panel{display:flex;align-items:center;justify-content:center;padding:48px 40px;background:var(--cream)}
+.auth-box{width:100%;max-width:400px}
+.auth-tabs{display:flex;background:var(--sand);border-radius:12px;padding:4px;margin-bottom:32px}
+.auth-tab{flex:1;padding:10px;text-align:center;font-size:14px;font-weight:600;color:var(--text3);border-radius:9px;cursor:pointer;transition:all .2s}
+.auth-tab.active{background:var(--white);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+.auth-title{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--text);margin-bottom:6px}
+.auth-sub{font-size:14px;color:var(--text3);margin-bottom:28px;line-height:1.5}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-family:'DM Mono',monospace;font-size:10.5px;font-weight:500;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.form-group input{width:100%;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'Outfit',sans-serif;font-size:14.5px;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s}
+.form-group input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,107,94,0.14)}
+.form-group input::placeholder{color:#8A9895}
+.alert{padding:12px 14px;border-radius:10px;font-size:13.5px;line-height:1.5;margin-bottom:16px;display:none}
+.alert.show{display:block}
+.alert.error{background:var(--red-bg);color:var(--red);border:1px solid rgba(192,57,43,0.2)}
+.alert.success{background:var(--green-bg);color:var(--green);border:1px solid rgba(26,122,74,0.2)}
+.submit-btn{width:100%;padding:14px;background:var(--navy);color:var(--white);font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;border:none;border-radius:10px;cursor:pointer;transition:all .2s;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px}
+.submit-btn:hover{background:var(--navy2);transform:translateY(-1px)}
+.submit-btn:disabled{opacity:.6;cursor:default;transform:none}
+.submit-btn .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.submit-btn.loading .spinner{display:block}
+.submit-btn.loading .btn-text{opacity:.7}
+@keyframes spin{to{transform:rotate(360deg)}}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.divider span{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;white-space:nowrap}
+.google-btn{width:100%;padding:13px;background:var(--white);color:var(--text2);font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;border:1px solid var(--border2);border-radius:10px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:10px}
+.google-btn:hover{border-color:var(--text3);color:var(--text)}
+.auth-footer{margin-top:20px;text-align:center;font-size:12px;color:var(--text3);line-height:1.6}
+.auth-footer a{color:var(--accent);text-decoration:none;font-weight:500}
+.back-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:rgba(255,255,255,0.6);text-decoration:none;margin-top:16px;transition:color .15s}
+.back-link:hover{color:#fff}
+.forgot{font-size:12.5px;color:var(--accent);font-weight:500;cursor:pointer}.forgot:hover{text-decoration:underline}
+.form-section{display:none}.form-section.active{display:block}
+.success-state{text-align:center;padding:20px 0;display:none}.success-state.show{display:block}
+.success-icon{width:60px;height:60px;border-radius:50%;background:var(--green-bg);border:1px solid rgba(26,122,74,0.2);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px}
+.success-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--text);margin-bottom:8px}
+.success-sub{font-size:14px;color:var(--text3);line-height:1.6}
+@media (max-width:768px){body{grid-template-columns:1fr}.left-panel{display:none}.right-panel{padding:40px 24px;min-height:100vh;align-items:flex-start;padding-top:60px}}
+</style>
+</head>
+<body>
+<div class="left-panel">
+<div><a href="/" class="left-logo">COBRI<span>MED</span></a><br><a href="/" class="back-link"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Voltar ao site</a></div>
+<div class="left-content"><div class="left-quote">"Sua secretária tem folga.<br><span>Sua clínica, não."</span></div>
+<p class="left-sub">Uma assistente virtual com IA que atende, agenda e confirma pelo WhatsApp da sua clínica, a qualquer hora.</p></div>
+<div></div>
+</div>
+<div class="right-panel"><div class="auth-box">
+<div class="alert" id="alert"></div>
+<div id="state-wait"><div class="auth-title">Validando o link…</div><div class="auth-sub">Só um instante.</div></div>
+<div id="state-form" style="display:none">
+<div class="auth-title">Criar nova senha</div>
+<div class="auth-sub">Escolha uma senha com pelo menos 8 caracteres.</div>
+<div class="form-group"><label>Nova senha</label><input type="password" id="pw1" placeholder="Mínimo 8 caracteres" autocomplete="new-password"/></div>
+<div class="form-group"><label>Repita a senha</label><input type="password" id="pw2" placeholder="Digite de novo" autocomplete="new-password"/></div>
+<button class="submit-btn" id="pw-btn" onclick="salvar()"><div class="spinner"></div><span class="btn-text">Salvar nova senha →</span></button>
+</div>
+<div id="state-bad" style="display:none">
+<div class="auth-title">Link inválido ou vencido</div>
+<div class="auth-sub">Esse link de recuperação já foi usado ou expirou. Peça um novo na tela de entrada.</div>
+<a href="/auth" class="submit-btn" style="text-decoration:none">Voltar para entrar</a>
+</div>
+</div></div>
+<script>
+const { createClient } = supabase;
+const sb = createClient('https://lemivpfjdaczdqimyrut.supabase.co','sb_publishable_sK0S42HsOn9_1Lg2yQJuNw_tp9x5aHd');
+let shown=false;
+function show(id){['state-wait','state-form','state-bad'].forEach(x=>document.getElementById(x).style.display=(x===id?'block':'none'));shown=true}
+function showAlert(msg,type='error'){const el=document.getElementById('alert');el.textContent=msg;el.className='alert show '+type}
+sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')show('state-form')});
+setTimeout(async()=>{if(shown)return;const {data:{session}}=await sb.auth.getSession();show(session?'state-form':'state-bad')},2500);
+async function salvar(){
+const a=document.getElementById('pw1').value,b=document.getElementById('pw2').value;
+if(a.length<8){showAlert('A senha precisa ter pelo menos 8 caracteres.');return}
+if(a!==b){showAlert('As senhas não são iguais.');return}
+const btn=document.getElementById('pw-btn');btn.classList.add('loading');btn.disabled=true;
+const {error}=await sb.auth.updateUser({password:a});
+btn.classList.remove('loading');btn.disabled=false;
+if(error){showAlert(/same|different/i.test(error.message||'')?'Escolha uma senha diferente da anterior.':'Não foi possível salvar. Peça um novo link e tente de novo.');return}
+showAlert('Senha atualizada! Entrando…','success');setTimeout(()=>location.href='/dashboard.html',1200)}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('state-form').style.display==='block')salvar()});
+</script>
+</body>
+</html>
