@@ -567,6 +567,33 @@ body {
   .kpi-grid { grid-template-columns: 1fr 1fr; }
   .banner { flex-direction: column; align-items: flex-start; }
 }
+
+.view[hidden]{display:none}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{font:500 12.5px 'Outfit',sans-serif;padding:7px 14px;border-radius:8px;border:1px solid var(--border2);background:var(--white);color:var(--text2);cursor:pointer}
+.btn:hover{border-color:var(--gold-br);background:var(--gold-bg)}
+.btn.pri{background:var(--navy);color:var(--gold-l);border-color:var(--navy)}
+.btn.danger{color:var(--red)}
+.btn.sm{padding:4px 10px;font-size:11.5px}
+.day-h{font:500 10.5px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:12px 18px 6px;background:var(--cream);border-bottom:1px solid var(--border)}
+.a-actions{display:flex;gap:6px;flex-wrap:wrap}
+.a-obs{font-size:11.5px;color:var(--text2);background:var(--gold-bg);border-left:2px solid var(--gold);padding:4px 8px;margin-top:5px;border-radius:0 6px 6px 0}
+.chat-wrap{display:grid;grid-template-columns:320px 1fr;gap:16px}
+.thread{display:flex;flex-direction:column;gap:8px;padding:16px;max-height:60vh;overflow:auto;background:var(--sand)}
+.msg{max-width:78%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.45;white-space:pre-wrap}
+.msg.paciente{background:var(--white);border:1px solid var(--border);align-self:flex-start}
+.msg.ia{background:var(--navy);color:#fff;align-self:flex-end}
+.msg.equipe{background:var(--gold);color:var(--navy);align-self:flex-end}
+.msg small{display:block;font:10px 'DM Mono',monospace;opacity:.6;margin-top:3px}
+.c-row.sel{background:var(--gold-bg)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font:500 10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);text-align:left;padding:10px 18px;border-bottom:1px solid var(--border)}
+.tbl td{padding:11px 18px;border-bottom:1px solid var(--border)}
+.q-card{padding:14px 18px;border-bottom:1px solid var(--border)}
+.q-card textarea,.q-new input,.q-new textarea{width:100%;font:13px 'Outfit',sans-serif;padding:8px 10px;border:1px solid var(--border2);border-radius:8px;margin-top:8px;resize:vertical;background:var(--white)}
+.q-q{font-weight:600;font-size:13.5px}
+.q-new{padding:14px 18px}
+@media(max-width:768px){.chat-wrap{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -589,23 +616,28 @@ body {
 
     <nav class="sb-nav">
       <div class="sb-section-label">Principal</div>
-      <a class="sb-link active" href="/dashboard.html">
+      <a class="sb-link active" data-view="inicio" href="#inicio">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         Visão geral
       </a>
-      <a class="sb-link" href="#">
+      <a class="sb-link" data-view="agenda" href="#agenda">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         Agenda
-        <span class="sb-pill">0</span>
+        <span class="sb-pill" id="pill-agenda" hidden>0</span>
       </a>
-      <a class="sb-link" href="#">
+      <a class="sb-link" data-view="conversas" href="#conversas">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
         Conversas
-        <span class="sb-pill">0</span>
+        <span class="sb-pill" id="pill-conversas" hidden>0</span>
       </a>
-      <a class="sb-link" href="#">
+      <a class="sb-link" data-view="pacientes" href="#pacientes">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
         Pacientes
+      </a>
+      <a class="sb-link" data-view="perguntas" href="#perguntas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+        Perguntas da IA
+        <span class="sb-pill" id="pill-perguntas" hidden>0</span>
       </a>
 
       <div class="sb-section-label" style="margin-top:8px;">Configuração</div>
@@ -646,7 +678,7 @@ body {
     </div>
 
     <!-- Content -->
-    <div class="content">
+    <div class="content view" id="v-inicio">
 
       <!-- Banner -->
       <div class="banner">
@@ -697,23 +729,23 @@ body {
       <div class="kpi-grid">
         <div class="kpi">
           <div class="kpi-label">Consultas hoje</div>
-          <div class="kpi-val">0</div>
-          <div class="kpi-change neutral">Configure o WhatsApp</div>
+          <div class="kpi-val" id="k-hoje">0</div>
+          <div class="kpi-change neutral" id="k-hoje-s">—</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Confirmadas</div>
-          <div class="kpi-val">0</div>
-          <div class="kpi-change neutral">Aguardando ativação</div>
+          <div class="kpi-label">Próximas consultas</div>
+          <div class="kpi-val" id="k-prox">0</div>
+          <div class="kpi-change neutral">Agendadas daqui pra frente</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Atendimentos</div>
-          <div class="kpi-val">0</div>
-          <div class="kpi-change neutral">Automático</div>
+          <div class="kpi-label">Conversas</div>
+          <div class="kpi-val" id="k-conv">0</div>
+          <div class="kpi-change neutral">Pacientes atendidos</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Faltas evitadas</div>
-          <div class="kpi-val">0</div>
-          <div class="kpi-change neutral">Este mês</div>
+          <div class="kpi-label">Perguntas pendentes</div>
+          <div class="kpi-val" id="k-perg">0</div>
+          <div class="kpi-change neutral">A IA não soube responder</div>
         </div>
       </div>
 
@@ -724,30 +756,52 @@ body {
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">Agenda de hoje</span>
-            <a class="panel-action" href="#">Ver tudo →</a>
+            <a class="panel-action" href="#agenda">Ver tudo →</a>
           </div>
-          <div class="empty-state">
+          <div id="home-agenda"><div class="empty-state">
             <div class="empty-icon">📅</div>
             <div class="empty-title">Nenhuma consulta hoje</div>
             <div class="empty-sub">Conecte seu WhatsApp para começar a receber agendamentos automaticamente.</div>
-          </div>
+          </div></div>
         </div>
 
         <!-- Conversas -->
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">Atendimentos recentes</span>
-            <span class="badge b-auto">Automático</span>
+            <a class="panel-action" href="#conversas">Ver tudo →</a>
           </div>
-          <div class="empty-state">
+          <div id="home-conv"><div class="empty-state">
             <div class="empty-icon">💬</div>
             <div class="empty-title">Nenhum atendimento ainda</div>
             <div class="empty-sub">Quando sua clínica começar a atender pelo WhatsApp, as conversas aparecerão aqui.</div>
-          </div>
+          </div></div>
         </div>
 
       </div>
 
+    </div>
+
+    <div class="content view" id="v-agenda" hidden>
+      <div class="toolbar"><button class="btn" id="ag-prev">← Anteriores</button><button class="btn pri" id="ag-fut">Próximas</button><button class="btn" id="ag-all">Todas</button></div>
+      <div class="panel"><div id="ag-list"></div></div>
+    </div>
+    <div class="content view" id="v-conversas" hidden>
+      <div class="chat-wrap">
+        <div class="panel"><div class="panel-head"><span class="panel-title">Conversas</span></div><div id="cv-list"></div></div>
+        <div class="panel"><div class="panel-head"><span class="panel-title" id="cv-title">Selecione uma conversa</span><span id="cv-actions"></span></div><div class="thread" id="cv-thread"></div></div>
+      </div>
+    </div>
+    <div class="content view" id="v-pacientes" hidden>
+      <div class="panel"><div class="panel-head"><span class="panel-title">Pacientes</span></div><div id="pc-list"></div></div>
+    </div>
+    <div class="content view" id="v-perguntas" hidden>
+      <div class="panel"><div class="panel-head"><span class="panel-title">Perguntas que a IA não soube responder</span></div>
+        <div class="q-card" style="background:var(--cream);font-size:12.5px;color:var(--text2)">Responda uma vez e a IA passa a usar a resposta para todos os pacientes <b>desta clínica</b>. Nada é compartilhado com outras clínicas.</div>
+        <div id="q-pend"></div></div>
+      <div class="panel"><div class="panel-head"><span class="panel-title">Respostas da clínica</span></div>
+        <div class="q-new"><input id="q-nq" placeholder="Pergunta (ex.: Preciso fazer limpeza antes do clareamento?)"><textarea id="q-nr" rows="2" placeholder="Resposta que a IA deve dar"></textarea><button class="btn pri" style="margin-top:8px" id="q-add">Adicionar</button></div>
+        <div id="q-done"></div></div>
     </div>
   </div>
 </div>
@@ -789,7 +843,7 @@ async function init() {
   // Dados gravados da clínica (fonte principal); metadata do cadastro só como reserva
   let clinica = null;
   try {
-    const r = await sb.from('clinicas').select('nome, profissional, servicos, dias, horarios').eq('user_id', user.id).maybeSingle();
+    const r = await sb.from('clinicas').select('id, nome, profissional, servicos, dias, horarios, fuso').eq('user_id', user.id).maybeSingle();
     clinica = r.data || null;
   } catch (e) { console.error(e); }
 
@@ -819,6 +873,8 @@ async function init() {
     document.getElementById('banner-sub').textContent = 'Complete a configuração para começar a atender automaticamente.';
   }
 
+  CL = clinica; await loadAll(); route();
+
   // Hide loading
   setTimeout(() => {
     document.getElementById('loadingOverlay').classList.add('hide');
@@ -830,6 +886,96 @@ async function handleLogout() {
   await sb.auth.signOut();
   window.location.href = '/auth.html';
 }
+
+// ── Painel ──
+let CL=null, AG=[], CV=[], PC=[], FQ=[], MSG=[], SEL=null, AGMODE='fut';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tz=()=>(CL&&CL.fuso)||'America/Sao_Paulo';
+const fHora=d=>new Date(d).toLocaleTimeString('pt-BR',{timeZone:tz(),hour:'2-digit',minute:'2-digit'}).replace(':','h');
+const fDia=d=>new Date(d).toLocaleDateString('pt-BR',{timeZone:tz(),weekday:'long',day:'2-digit',month:'long'});
+const chave=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:tz()});
+const fTel=t=>t?'+'+t:'';
+const STAT={agendado:['Agendado','b-pend'],confirmado:['Confirmado','b-ok'],cancelado:['Cancelado','b-cancel'],faltou:['Faltou','b-cancel'],concluido:['Concluído','b-new']};
+async function loadAll(){
+  if(!CL||!CL.id) return;
+  const [a,c,p,f]=await Promise.all([
+    sb.from('agendamentos').select('*, pacientes(nome,telefone)').order('inicio'),
+    sb.from('conversas').select('*, pacientes(nome)').order('ultima_msg_em',{ascending:false}),
+    sb.from('pacientes').select('*').order('criado_em',{ascending:false}),
+    sb.from('faq_clinica').select('*').order('criado_em',{ascending:false})]);
+  AG=a.data||[];CV=c.data||[];PC=p.data||[];FQ=f.data||[];
+  renderHome();renderAgenda();renderConv();renderPac();renderFaq();
+}
+function renderHome(){
+  const hoje=chave(new Date()),agora=Date.now();
+  const ativos=AG.filter(x=>['agendado','confirmado'].includes(x.status));
+  const dh=ativos.filter(x=>chave(x.inicio)===hoje);
+  const prox=ativos.filter(x=>new Date(x.fim)>=agora);
+  const pend=FQ.filter(x=>x.status==='pendente');
+  $('k-hoje').textContent=dh.length;$('k-hoje-s').textContent=dh.length?'Veja a agenda de hoje':'Nenhuma hoje';
+  $('k-prox').textContent=prox.length;$('k-conv').textContent=CV.length;$('k-perg').textContent=pend.length;
+  const pill=(id,n)=>{const e=$(id);e.textContent=n;e.hidden=!n};
+  pill('pill-agenda',prox.length);pill('pill-conversas',CV.length);pill('pill-perguntas',pend.length);
+  if(dh.length) $('home-agenda').innerHTML=dh.map(rowAg).join('');
+  if(CV.length) $('home-conv').innerHTML=CV.slice(0,5).map(x=>`<div class="c-row" onclick="location.hash='conversas';openConv('${x.id}')"><div class="c-av">${esc((x.pacientes?.nome||'?')[0]).toUpperCase()}</div><div class="c-info"><div class="c-name">${esc(x.pacientes?.nome||fTel(x.telefone))} ${x.status==='humano'?'<span class="badge b-pend">Equipe</span>':''}</div><div class="c-msg">${esc(fTel(x.telefone))}</div></div><div class="c-right"><span class="c-time">${fHora(x.ultima_msg_em)}</span></div></div>`).join('');
+}
+function rowAg(x){
+  const st=STAT[x.status]||[x.status,'b-new'];
+  return `<div class="a-row"><div class="a-time">${fHora(x.inicio)}</div><div class="a-info"><div class="a-name">${esc(x.pacientes?.nome||'Paciente')} <span style="color:var(--text3);font-weight:400">· ${esc(fTel(x.pacientes?.telefone))}</span></div><div class="a-proc">${esc(x.servico_nome)} · ${esc(x.profissional_nome||'')} · ${x.duracao_min} min</div>${x.observacoes?`<div class="a-obs">${esc(x.observacoes)}</div>`:''}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="badge ${st[1]}">${st[0]}</span><div class="a-actions">${['agendado','confirmado'].includes(x.status)?`<button class="btn sm" onclick="setAg('${x.id}','confirmado')">Confirmar</button><button class="btn sm" onclick="setAg('${x.id}','concluido')">Concluir</button><button class="btn sm" onclick="setAg('${x.id}','faltou')">Faltou</button><button class="btn sm danger" onclick="setAg('${x.id}','cancelado')">Cancelar</button>`:''}</div></div></div>`;
+}
+async function setAg(id,status){
+  if(status==='cancelado'&&!window.__c){ if(!confirm_inline('Cancelar esta consulta?')) return; }
+  const {error}=await sb.from('agendamentos').update({status}).eq('id',id);
+  if(error) return alert('Não foi possível atualizar: '+error.message);
+  await loadAll();
+}
+function confirm_inline(m){return window.confirm(m)}
+function renderAgenda(){
+  const agora=Date.now();
+  let l=AG.slice();
+  if(AGMODE==='fut') l=l.filter(x=>new Date(x.fim)>=agora&&!['cancelado'].includes(x.status));
+  if(AGMODE==='ant') l=l.filter(x=>new Date(x.fim)<agora).reverse();
+  if(!l.length){$('ag-list').innerHTML='<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Nada por aqui</div><div class="empty-sub">As consultas marcadas pelo WhatsApp aparecem nesta lista.</div></div>';return}
+  let out='',last='';
+  l.forEach(x=>{const k=chave(x.inicio);if(k!==last){out+=`<div class="day-h">${esc(fDia(x.inicio))}</div>`;last=k}out+=rowAg(x)});
+  $('ag-list').innerHTML=out;
+  ['prev','fut','all'].forEach(k=>$('ag-'+k).classList.toggle('pri',(k==='prev'&&AGMODE==='ant')||(k==='fut'&&AGMODE==='fut')||(k==='all'&&AGMODE==='all')));
+}
+$('ag-prev').onclick=()=>{AGMODE='ant';renderAgenda()};$('ag-fut').onclick=()=>{AGMODE='fut';renderAgenda()};$('ag-all').onclick=()=>{AGMODE='all';renderAgenda()};
+function renderConv(){
+  if(!CV.length){$('cv-list').innerHTML='<div class="empty-state"><div class="empty-icon">💬</div><div class="empty-title">Nenhuma conversa ainda</div></div>';return}
+  $('cv-list').innerHTML=CV.map(x=>`<div class="c-row ${SEL===x.id?'sel':''}" onclick="openConv('${x.id}')"><div class="c-av">${esc((x.pacientes?.nome||'?')[0]).toUpperCase()}</div><div class="c-info"><div class="c-name">${esc(x.pacientes?.nome||fTel(x.telefone))} ${x.status==='humano'?'<span class="badge b-pend">Equipe</span>':'<span class="badge b-auto">IA</span>'}</div><div class="c-msg">${esc(fTel(x.telefone))}</div></div><div class="c-right"><span class="c-time">${new Date(x.ultima_msg_em).toLocaleDateString('pt-BR',{timeZone:tz(),day:'2-digit',month:'2-digit'})} ${fHora(x.ultima_msg_em)}</span></div></div>`).join('');
+}
+async function openConv(id){
+  SEL=id;const c=CV.find(x=>x.id===id);renderConv();
+  $('cv-title').textContent=(c.pacientes?.nome||'')+' '+fTel(c.telefone);
+  $('cv-actions').innerHTML=c.status==='humano'?`<button class="btn sm pri" onclick="setConv('${id}','ia')">Devolver para a IA</button>`:`<button class="btn sm" onclick="setConv('${id}','humano')">Assumir conversa (pausa a IA)</button>`;
+  const {data}=await sb.from('mensagens').select('*').eq('conversa_id',id).order('criado_em');
+  $('cv-thread').innerHTML=(data||[]).map(m=>`<div class="msg ${m.autor}">${esc(m.texto)}<small>${m.autor==='ia'?'IA':m.autor==='equipe'?'Equipe':'Paciente'} · ${fHora(m.criado_em)}</small></div>`).join('')||'<div class="empty-sub">Sem mensagens.</div>';
+  $('cv-thread').scrollTop=1e9;
+}
+async function setConv(id,status){await sb.from('conversas').update({status}).eq('id',id);await loadAll();openConv(id)}
+function renderPac(){
+  if(!PC.length){$('pc-list').innerHTML='<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-title">Nenhum paciente ainda</div></div>';return}
+  $('pc-list').innerHTML='<table class="tbl"><tr><th>Nome</th><th>Telefone</th><th>Consultas</th><th>Desde</th></tr>'+PC.map(p=>`<tr><td>${esc(p.nome||'—')}</td><td>${esc(fTel(p.telefone))}</td><td>${AG.filter(a=>a.paciente_id===p.id&&a.status!=='cancelado').length}</td><td>${new Date(p.criado_em).toLocaleDateString('pt-BR')}</td></tr>`).join('')+'</table>';
+}
+function renderFaq(){
+  const pend=FQ.filter(x=>x.status==='pendente'),ok=FQ.filter(x=>x.status==='respondida');
+  $('q-pend').innerHTML=pend.length?pend.map(x=>`<div class="q-card"><div class="q-q">${esc(x.pergunta)}</div><textarea id="r-${x.id}" rows="2" placeholder="Escreva a resposta oficial da clínica"></textarea><div style="margin-top:8px;display:flex;gap:8px"><button class="btn pri sm" onclick="resp('${x.id}')">Salvar resposta</button><button class="btn sm danger" onclick="delFaq('${x.id}')">Descartar</button></div></div>`).join(''):'<div class="empty-state"><div class="empty-title">Nenhuma pergunta pendente</div><div class="empty-sub">Quando a IA não souber algo, a pergunta aparece aqui.</div></div>';
+  $('q-done').innerHTML=ok.map(x=>`<div class="q-card"><div class="q-q">${esc(x.pergunta)}</div><div style="font-size:13px;color:var(--text2);margin-top:4px;white-space:pre-wrap">${esc(x.resposta)}</div><div style="margin-top:8px"><button class="btn sm danger" onclick="delFaq('${x.id}')">Remover</button></div></div>`).join('');
+}
+async function resp(id){const r=$('r-'+id).value.trim();if(!r)return;const {error}=await sb.from('faq_clinica').update({resposta:r,status:'respondida',respondido_em:new Date().toISOString()}).eq('id',id);if(error)return alert(error.message);await loadAll()}
+async function delFaq(id){await sb.from('faq_clinica').delete().eq('id',id);await loadAll()}
+$('q-add').onclick=async()=>{const q=$('q-nq').value.trim(),r=$('q-nr').value.trim();if(!q||!r||!CL)return;const {error}=await sb.from('faq_clinica').insert({clinica_id:CL.id,pergunta:q,resposta:r,status:'respondida',origem:'equipe',respondido_em:new Date().toISOString()});if(error)return alert(error.message);$('q-nq').value='';$('q-nr').value='';await loadAll()};
+const TITLES={inicio:'Visão geral',agenda:'Agenda',conversas:'Conversas',pacientes:'Pacientes',perguntas:'Perguntas da IA'};
+function route(){
+  let v=(location.hash||'#inicio').slice(1);if(!TITLES[v])v='inicio';
+  document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);
+  document.querySelectorAll('.sb-link[data-view]').forEach(a=>a.classList.toggle('active',a.dataset.view===v));
+  $('topbar-title').textContent=TITLES[v];
+}
+window.addEventListener('hashchange',route);
 
 init();
 </script>
