@@ -674,21 +674,21 @@ body {
             </div>
             <span class="ss-status ss-done">Concluído</span>
           </div>
-          <div class="setup-step" onclick="window.location.href='/configurar.html'">
-            <div class="ss-icon">🏥</div>
+          <div class="setup-step" id="stepClinica" onclick="window.location.href='/configurar'">
+            <div class="ss-icon" id="stepClinicaIcon">🏥</div>
             <div class="ss-info">
               <div class="ss-title">Configurar sua clínica</div>
-              <div class="ss-desc">Nome, especialidade, horários e serviços</div>
+              <div class="ss-desc" id="stepClinicaDesc">Nome, especialidade, horários e serviços</div>
             </div>
-            <span class="ss-status ss-pending">Pendente</span>
+            <span class="ss-status ss-pending" id="stepClinicaStatus">Pendente</span>
           </div>
-          <div class="setup-step" onclick="window.location.href='/whatsapp.html'">
+          <div class="setup-step" style="cursor:default">
             <div class="ss-icon">📱</div>
             <div class="ss-info">
               <div class="ss-title">Conectar seu WhatsApp</div>
               <div class="ss-desc">Escaneie o QR Code para ativar o atendimento</div>
             </div>
-            <span class="ss-status ss-pending">Pendente</span>
+            <span class="ss-status ss-pending">Em breve</span>
           </div>
         </div>
       </div>
@@ -785,17 +785,39 @@ async function init() {
 
   const user = session.user;
   const meta = user.user_metadata || {};
-  const clinicName = meta.nome_clinica || 'Minha Clínica';
-  const profName = meta.nome_profissional || user.email;
+
+  // Dados gravados da clínica (fonte principal); metadata do cadastro só como reserva
+  let clinica = null;
+  try {
+    const r = await sb.from('clinicas').select('nome, profissional, servicos, dias, horarios').eq('user_id', user.id).maybeSingle();
+    clinica = r.data || null;
+  } catch (e) { console.error(e); }
+
+  const configurada = !!(clinica && clinica.nome && Array.isArray(clinica.servicos) && clinica.servicos.length && ((clinica.dias && clinica.dias.length) || clinica.horarios));
+  const clinicName = (clinica && clinica.nome) || meta.nome_clinica || 'Minha Clínica';
+  const profName = (clinica && clinica.profissional && clinica.profissional.split(',')[0].trim()) || meta.nome_profissional || user.email;
   const greeting = getGreeting();
-  const firstName = profName.split(' ')[0];
+  const parts = profName.split(' ');
+  const firstName = (/^(dr|dra)\.?$/i.test(parts[0]) && parts[1]) ? parts[0] + ' ' + parts[1] : parts[0];
 
   // Update UI
   document.getElementById('sb-clinic-name').textContent = clinicName;
   document.getElementById('topbar-date').textContent = formatDate();
   document.getElementById('banner-greeting-label').textContent = `${greeting}, ${firstName}`;
   document.getElementById('banner-title').textContent = `${clinicName} 🏥`;
-  document.getElementById('banner-sub').textContent = 'Complete a configuração para começar a atender automaticamente.';
+  if (configurada) {
+    document.getElementById('banner-sub').textContent = 'Clínica configurada. Falta conectar o WhatsApp para começar a atender.';
+    const step = document.getElementById('stepClinica');
+    step.classList.add('done');
+    step.style.cursor = 'pointer';
+    document.getElementById('stepClinicaIcon').textContent = '✅';
+    document.getElementById('stepClinicaDesc').textContent = 'Clique para editar nome, horários, profissionais e serviços';
+    const st = document.getElementById('stepClinicaStatus');
+    st.textContent = 'Concluído';
+    st.className = 'ss-status ss-done';
+  } else {
+    document.getElementById('banner-sub').textContent = 'Complete a configuração para começar a atender automaticamente.';
+  }
 
   // Hide loading
   setTimeout(() => {

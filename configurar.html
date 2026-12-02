@@ -352,6 +352,38 @@ body {
   .content { padding: 20px 16px 100px; }
 }
 .check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.55;color:var(--text2);cursor:pointer}.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--gold);flex-shrink:0;cursor:pointer}.check a{color:var(--gold);font-weight:500}.form-card.consent-card.error{border-color:var(--red)}
+/* Profissionais */
+.prof-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.prof-item { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+.prof-item input { width: 100%; padding: 11px 14px; border: 1px solid var(--border2); border-radius: 10px; background: var(--cream); font-family: 'Outfit', sans-serif; font-size: 14px; color: var(--text); outline: none; box-sizing: border-box; }
+.prof-item input:focus { border-color: var(--gold); }
+.prof-item .servico-remove.off { opacity: 0.35; pointer-events: none; }
+/* Horário por dia */
+.dia-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.dia-row { display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: center; padding: 8px 12px; background: var(--cream); border: 1px solid var(--border); border-radius: 10px; }
+.dia-row .dia-name { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--text); cursor: pointer; }
+.form-group .dia-row .dia-name input[type=checkbox] { -webkit-appearance: checkbox; appearance: auto; width: 18px; height: 18px; min-width: 18px; padding: 0; margin: 0; border-radius: 4px; accent-color: var(--gold); cursor: pointer; flex-shrink: 0; }
+.form-group .dia-row .dia-times input { width: auto; flex: 0 0 auto; }
+.dia-row .dia-name { text-transform: none; letter-spacing: 0; font-family: 'Outfit', sans-serif; }
+.dia-row .dia-times { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text3); }
+.dia-row .dia-times input { padding: 8px 10px; border: 1px solid var(--border2); border-radius: 8px; background: var(--white); font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text); }
+.dia-row.off .dia-name { color: var(--text3); font-weight: 500; }
+.dia-row.off .dia-times { opacity: 0.45; }
+.link-btn { display: block; margin-bottom: 18px; background: none; border: none; padding: 0; margin-top: 2px; font-family: 'Outfit', sans-serif; font-size: 12.5px; font-weight: 500; color: var(--gold); cursor: pointer; text-decoration: underline; }
+/* Serviços com duração */
+.servico-item { grid-template-columns: 1fr auto auto auto; }
+.servico-item.sem-dur { border-color: var(--red); }
+.servico-extra { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12.5px; color: var(--text3); }
+.servico-extra label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: var(--text2); }
+.servico-extra input { accent-color: var(--gold); cursor: pointer; }
+.dur-select { padding: 10px 10px; border: 1px solid var(--border2); border-radius: 10px; background: var(--white); font-family: 'Outfit', sans-serif; font-size: 13px; color: var(--text); }
+.add-servico-row { grid-template-columns: 1fr auto auto auto; }
+.consent-note { font-size: 12px; color: var(--text3); margin-top: 8px; }
+@media (max-width: 768px) {
+  .dia-row { grid-template-columns: 1fr; gap: 6px; }
+  .servico-item, .add-servico-row { grid-template-columns: 1fr 1fr; }
+  .servico-item .servico-name { grid-column: 1 / -1; }
+}
 </style>
 </head>
 <body>
@@ -438,15 +470,9 @@ body {
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Nome do profissional</label>
-            <input type="text" id="profName" placeholder="Dra. Ana Lima"/>
-          </div>
-          <div class="form-group">
             <label>Cidade / Estado</label>
             <input type="text" id="cidade" placeholder="São Paulo, SP"/>
           </div>
-        </div>
-        <div class="form-row single">
           <div class="form-group">
             <label>Tom de atendimento</label>
             <select id="tom">
@@ -458,29 +484,32 @@ body {
         </div>
       </div>
 
+      <!-- Profissionais -->
+      <div class="form-card">
+        <div class="form-card-title"><span>👩‍⚕️</span> Profissionais</div>
+        <div class="prof-list" id="profList"></div>
+        <button type="button" class="add-btn" onclick="adicionarProfissional()">+ Adicionar profissional</button>
+      </div>
+
       <!-- Horários -->
       <div class="form-card">
         <div class="form-card-title"><span>🕐</span> Horários de atendimento</div>
         <div class="form-group">
-          <label>Dias de funcionamento</label>
-          <div class="horarios-grid">
-            <div class="dia-btn selected" data-dia="seg">Seg</div>
-            <div class="dia-btn selected" data-dia="ter">Ter</div>
-            <div class="dia-btn selected" data-dia="qua">Qua</div>
-            <div class="dia-btn selected" data-dia="qui">Qui</div>
-            <div class="dia-btn selected" data-dia="sex">Sex</div>
-            <div class="dia-btn" data-dia="sab">Sáb</div>
-            <div class="dia-btn" data-dia="dom">Dom</div>
-          </div>
+          <label>Um horário para cada dia da semana</label>
+          <div class="dia-rows" id="diaRows"></div>
+          <button type="button" class="link-btn" onclick="copiarHorario()">Copiar o horário do primeiro dia ativo para todos os dias ativos</button>
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Abertura</label>
-            <input type="time" id="horaAbertura" value="08:00"/>
-          </div>
-          <div class="form-group">
-            <label>Fechamento</label>
-            <input type="time" id="horaFechamento" value="18:00"/>
+            <label>Intervalo entre atendimentos</label>
+            <select id="intervalo">
+              <option value="0">Sem intervalo</option>
+              <option value="5">5 minutos</option>
+              <option value="10">10 minutos</option>
+              <option value="15">15 minutos</option>
+              <option value="20">20 minutos</option>
+              <option value="30">30 minutos</option>
+            </select>
           </div>
         </div>
         <div class="form-row single">
@@ -500,9 +529,12 @@ body {
             <input type="text" id="novoServico" placeholder="Ex: Limpeza dental"/>
           </div>
           <div class="form-group" style="margin:0;">
+            <select id="novaDuracao" class="dur-select" aria-label="Duração"></select>
+          </div>
+          <div class="form-group" style="margin:0;">
             <input type="text" id="novoPreco" placeholder="R$180" style="width:100px;"/>
           </div>
-          <button class="add-btn" onclick="adicionarServico()">+ Adicionar</button>
+          <button type="button" class="add-btn" onclick="adicionarServico()">+ Adicionar</button>
         </div>
       </div>
 
@@ -541,12 +573,46 @@ const sb = createClient(
   'sb_publishable_sK0S42HsOn9_1Lg2yQJuNw_tp9x5aHd'
 );
 
-let servicos = [
-  { nome: 'Avaliação', preco: 'Grátis' },
-];
+const TERMOS_VERSAO = '2026-11';
+const DIAS = [['seg','Segunda'],['ter','Terça'],['qua','Quarta'],['qui','Quinta'],['sex','Sexta'],['sab','Sábado'],['dom','Domingo']];
+const DURACOES = [15,20,30,40,45,50,60,75,90,105,120,150,180,240];
 
-let diasSelecionados = ['seg','ter','qua','qui','sex'];
+function horarioPadrao() {
+  const h = {};
+  DIAS.forEach(([k]) => { h[k] = { ativo: ['seg','ter','qua','qui','sex'].includes(k), abre: '08:00', fecha: '18:00' }; });
+  h.sab.abre = '09:00'; h.sab.fecha = '12:00';
+  return h;
+}
+
+let horarios = horarioPadrao();
+let profissionais = [{ id: novoId(), nome: '' }];
+let servicos = [{ nome: 'Avaliação', preco: 'Grátis', duracao_min: null, profissionais: [] }];
 let userId = null;
+let consentimentoExistente = null;
+
+function novoId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDur(m) {
+  if (!m) return 'Definir duração';
+  if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? h + 'h' + String(r).padStart(2, '0') : h + 'h';
+}
+function opcoesDuracao(sel) {
+  return '<option value="">Duração…</option>' + DURACOES.map(m => `<option value="${m}"${m === sel ? ' selected' : ''}>${fmtDur(m)}</option>`).join('');
+}
+function normPreco(txt) {
+  const t = String(txt || '').trim();
+  if (!t) return 'A consultar';
+  const num = t.replace(/^r\$\s*/i, '');
+  if (/^\d+([.,]\d{1,2})?$/.test(num)) return 'R$' + num.replace('.', ',');
+  return t;
+}
+function precoValor(txt) {
+  const num = String(txt || '').replace(/^r\$\s*/i, '').replace(',', '.');
+  return /^\d+(\.\d{1,2})?$/.test(num) ? parseFloat(num) : null;
+}
+function nomeProf(p, i) { return (p.nome || '').trim() || ('Profissional ' + (i + 1)); }
 
 // ── Auth check ──
 async function init() {
@@ -556,50 +622,117 @@ async function init() {
   userId = session.user.id;
   const meta = session.user.user_metadata || {};
 
-  // Pre-fill from user metadata
   if (meta.nome_clinica) document.getElementById('clinicName').value = meta.nome_clinica;
-  if (meta.nome_profissional) document.getElementById('profName').value = meta.nome_profissional;
-
+  if (meta.nome_profissional) profissionais[0].nome = meta.nome_profissional;
   document.getElementById('sb-clinic-name').textContent = meta.nome_clinica || 'Minha Clínica';
+  document.getElementById('intervalo').value = '10';
 
-  // Load existing config if any
-  const { data } = await sb.from('clinicas').select('*').eq('user_id', userId).single();
+  const { data } = await sb.from('clinicas').select('*').eq('user_id', userId).maybeSingle();
   if (data) {
-    if (data.nome) document.getElementById('clinicName').value = data.nome;
+    if (data.nome) { document.getElementById('clinicName').value = data.nome; document.getElementById('sb-clinic-name').textContent = data.nome; }
     if (data.especialidade) document.getElementById('specialty').value = data.especialidade;
-    if (data.profissional) document.getElementById('profName').value = data.profissional;
     if (data.cidade) document.getElementById('cidade').value = data.cidade;
     if (data.tom) document.getElementById('tom').value = data.tom;
-    if (data.hora_abertura) document.getElementById('horaAbertura').value = data.hora_abertura;
-    if (data.hora_fechamento) document.getElementById('horaFechamento').value = data.hora_fechamento;
     if (data.obs_horario) document.getElementById('obsHorario').value = data.obs_horario;
     if (data.msg_boas_vindas) document.getElementById('msgBoasVindas').value = data.msg_boas_vindas;
-    if (data.dias) diasSelecionados = data.dias;
-    if (data.servicos) servicos = data.servicos;
-    renderDias();
+    if (data.intervalo_min != null) document.getElementById('intervalo').value = String(data.intervalo_min);
+
+    if (Array.isArray(data.profissionais) && data.profissionais.length) {
+      profissionais = data.profissionais.map(p => ({ id: p.id || novoId(), nome: p.nome || '' }));
+    } else if (data.profissional) {
+      profissionais = [{ id: novoId(), nome: data.profissional }];
+    }
+
+    if (data.horarios && typeof data.horarios === 'object') {
+      DIAS.forEach(([k]) => { if (data.horarios[k]) horarios[k] = Object.assign({}, horarios[k], data.horarios[k]); });
+    } else if (Array.isArray(data.dias)) {
+      DIAS.forEach(([k]) => {
+        horarios[k].ativo = data.dias.includes(k);
+        if (data.hora_abertura) horarios[k].abre = data.hora_abertura;
+        if (data.hora_fechamento) horarios[k].fecha = data.hora_fechamento;
+      });
+    }
+
+    if (Array.isArray(data.servicos)) {
+      servicos = data.servicos.map(s => ({
+        nome: s.nome,
+        preco: normPreco(s.preco),
+        duracao_min: s.duracao_min || null,
+        profissionais: Array.isArray(s.profissionais) ? s.profissionais : []
+      }));
+    }
+
+    if (data.consentimento_em) {
+      consentimentoExistente = data.consentimento_em;
+      const c = document.getElementById('consent');
+      c.checked = true; c.disabled = true;
+      const d = new Date(data.consentimento_em).toLocaleDateString('pt-BR');
+      document.getElementById('consentCard').insertAdjacentHTML('beforeend', `<div class="consent-note">Aceite registrado em ${d}.</div>`);
+    }
   }
 
+  renderProfissionais();
+  renderDias();
   renderServicos();
 }
 
-// ── Dias ──
-document.querySelectorAll('.dia-btn').forEach(btn => {
-  btn.addEventListener('click', function() {
-    const dia = this.dataset.dia;
-    if (diasSelecionados.includes(dia)) {
-      diasSelecionados = diasSelecionados.filter(d => d !== dia);
-      this.classList.remove('selected');
-    } else {
-      diasSelecionados.push(dia);
-      this.classList.add('selected');
-    }
+// ── Profissionais ──
+function renderProfissionais() {
+  const list = document.getElementById('profList');
+  list.innerHTML = '';
+  profissionais.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'prof-item';
+    el.innerHTML = `
+      <input type="text" value="${esc(p.nome)}" placeholder="${i === 0 ? 'Dra. Ana Lima' : 'Nome do profissional'}" aria-label="Nome do profissional ${i + 1}"/>
+      <div class="servico-remove${profissionais.length === 1 ? ' off' : ''}" title="Remover">✕</div>`;
+    el.querySelector('input').addEventListener('input', e => { p.nome = e.target.value; renderServicos(); });
+    el.querySelector('.servico-remove').addEventListener('click', () => removerProfissional(i));
+    list.appendChild(el);
   });
-});
+}
+function adicionarProfissional() {
+  profissionais.push({ id: novoId(), nome: '' });
+  renderProfissionais(); renderServicos();
+  const inputs = document.querySelectorAll('#profList input');
+  inputs[inputs.length - 1].focus();
+}
+function removerProfissional(i) {
+  if (profissionais.length === 1) return;
+  const id = profissionais[i].id;
+  profissionais.splice(i, 1);
+  servicos.forEach(s => { s.profissionais = (s.profissionais || []).filter(x => x !== id); });
+  renderProfissionais(); renderServicos();
+}
 
+// ── Horários por dia ──
 function renderDias() {
-  document.querySelectorAll('.dia-btn').forEach(btn => {
-    btn.classList.toggle('selected', diasSelecionados.includes(btn.dataset.dia));
+  const box = document.getElementById('diaRows');
+  box.innerHTML = '';
+  DIAS.forEach(([k, nome]) => {
+    const h = horarios[k];
+    const row = document.createElement('div');
+    row.className = 'dia-row' + (h.ativo ? '' : ' off');
+    row.innerHTML = `
+      <label class="dia-name"><input type="checkbox" ${h.ativo ? 'checked' : ''}/> ${nome}</label>
+      <div class="dia-times">${h.ativo
+        ? `<input type="time" value="${h.abre}" aria-label="Abre ${nome}"/> <span>às</span> <input type="time" value="${h.fecha}" aria-label="Fecha ${nome}"/>`
+        : '<span>Fechado</span>'}</div>`;
+    row.querySelector('.dia-name input').addEventListener('change', e => { h.ativo = e.target.checked; renderDias(); });
+    const times = row.querySelectorAll('.dia-times input');
+    if (times.length === 2) {
+      times[0].addEventListener('change', e => { h.abre = e.target.value; });
+      times[1].addEventListener('change', e => { h.fecha = e.target.value; });
+    }
+    box.appendChild(row);
   });
+}
+function copiarHorario() {
+  const primeiro = DIAS.map(d => d[0]).find(k => horarios[k].ativo);
+  if (!primeiro) return;
+  const { abre, fecha } = horarios[primeiro];
+  DIAS.forEach(([k]) => { if (horarios[k].ativo) { horarios[k].abre = abre; horarios[k].fecha = fecha; } });
+  renderDias();
 }
 
 // ── Serviços ──
@@ -608,23 +741,42 @@ function renderServicos() {
   list.innerHTML = '';
   servicos.forEach((s, i) => {
     const el = document.createElement('div');
-    el.className = 'servico-item';
+    el.className = 'servico-item' + (s.duracao_min ? '' : ' sem-dur');
+    let extra = '';
+    if (profissionais.length > 1) {
+      extra = '<div class="servico-extra"><span>Quem realiza:</span>' + profissionais.map((p, j) =>
+        `<label><input type="checkbox" data-pid="${esc(p.id)}" ${(s.profissionais || []).includes(p.id) ? 'checked' : ''}/> ${esc(nomeProf(p, j))}</label>`).join('') +
+        '<span>(nenhum marcado = todos)</span></div>';
+    }
     el.innerHTML = `
-      <span class="servico-name">${s.nome}</span>
-      <span class="servico-price">${s.preco}</span>
-      <div class="servico-remove" onclick="removerServico(${i})">✕</div>
-    `;
+      <span class="servico-name">${esc(s.nome)}</span>
+      <select class="dur-select" aria-label="Duração de ${esc(s.nome)}">${opcoesDuracao(s.duracao_min)}</select>
+      <span class="servico-price">${esc(s.preco)}</span>
+      <div class="servico-remove" title="Remover">✕</div>${extra}`;
+    el.querySelector('.dur-select').addEventListener('change', e => {
+      s.duracao_min = e.target.value ? parseInt(e.target.value, 10) : null;
+      el.classList.toggle('sem-dur', !s.duracao_min);
+    });
+    el.querySelector('.servico-remove').addEventListener('click', () => removerServico(i));
+    el.querySelectorAll('.servico-extra input').forEach(cb => cb.addEventListener('change', () => {
+      const id = cb.dataset.pid;
+      s.profissionais = s.profissionais || [];
+      s.profissionais = cb.checked ? s.profissionais.concat(id) : s.profissionais.filter(x => x !== id);
+    }));
     list.appendChild(el);
   });
 }
 
 function adicionarServico() {
   const nome = document.getElementById('novoServico').value.trim();
-  const preco = document.getElementById('novoPreco').value.trim() || 'A consultar';
-  if (!nome) return;
-  servicos.push({ nome, preco });
+  const dur = document.getElementById('novaDuracao').value;
+  if (!nome) { showAlert('Informe o nome do serviço.'); return; }
+  if (!dur) { showAlert('Escolha a duração do serviço "' + nome + '".'); document.getElementById('novaDuracao').focus(); return; }
+  servicos.push({ nome, preco: normPreco(document.getElementById('novoPreco').value), duracao_min: parseInt(dur, 10), profissionais: [] });
   document.getElementById('novoServico').value = '';
   document.getElementById('novoPreco').value = '';
+  document.getElementById('novaDuracao').value = '';
+  document.getElementById('alert').className = 'alert';
   renderServicos();
 }
 
@@ -633,7 +785,7 @@ function removerServico(i) {
   renderServicos();
 }
 
-// Enter to add service
+document.getElementById('novaDuracao').innerHTML = opcoesDuracao(null);
 document.getElementById('novoServico').addEventListener('keydown', e => {
   if (e.key === 'Enter') adicionarServico();
 });
@@ -652,28 +804,64 @@ async function salvarConfiguracoes() {
 
   if (!nome) { showAlert('Informe o nome da clínica.'); return; }
   if (!especialidade) { showAlert('Selecione a especialidade.'); return; }
-if (!document.getElementById('consent').checked) { document.getElementById('consentCard').classList.add('error'); showAlert('Aceite os Termos de uso e a Política de Privacidade para continuar.'); return; }
-document.getElementById('consentCard').classList.remove('error');
+
+  const profs = profissionais.map(p => ({ id: p.id, nome: (p.nome || '').trim() })).filter(p => p.nome);
+  if (!profs.length) { showAlert('Informe o nome de pelo menos um profissional.'); return; }
+
+  const ativos = DIAS.map(d => d[0]).filter(k => horarios[k].ativo);
+  if (!ativos.length) { showAlert('Marque pelo menos um dia de atendimento.'); return; }
+  for (const k of ativos) {
+    const h = horarios[k];
+    const nomeDia = DIAS.find(d => d[0] === k)[1];
+    if (!h.abre || !h.fecha || h.abre >= h.fecha) { showAlert('Confira o horário de ' + nomeDia + ': a abertura precisa ser antes do fechamento.'); return; }
+  }
+
+  const semDur = servicos.filter(s => !s.duracao_min);
+  if (semDur.length) { showAlert('Defina a duração de: ' + semDur.map(s => s.nome).join(', ') + '.'); return; }
+
+  if (!consentimentoExistente && !document.getElementById('consent').checked) {
+    document.getElementById('consentCard').classList.add('error');
+    showAlert('Aceite os Termos de uso e a Política de Privacidade para continuar.');
+    return;
+  }
+  document.getElementById('consentCard').classList.remove('error');
 
   const btn = document.getElementById('saveBtn');
   btn.classList.add('loading');
   btn.disabled = true;
 
+  const ids = new Set(profs.map(p => p.id));
+  const abre = ativos.map(k => horarios[k].abre).sort()[0];
+  const fecha = ativos.map(k => horarios[k].fecha).sort().slice(-1)[0];
+
   const dados = {
     user_id: userId,
     nome,
     especialidade,
-    profissional: document.getElementById('profName').value.trim(),
+    profissional: profs.map(p => p.nome).join(', '),
+    profissionais: profs,
     cidade: document.getElementById('cidade').value.trim(),
     tom: document.getElementById('tom').value,
-    hora_abertura: document.getElementById('horaAbertura').value,
-    hora_fechamento: document.getElementById('horaFechamento').value,
+    dias: ativos,
+    horarios,
+    hora_abertura: abre,
+    hora_fechamento: fecha,
+    intervalo_min: parseInt(document.getElementById('intervalo').value, 10),
     obs_horario: document.getElementById('obsHorario').value.trim(),
     msg_boas_vindas: document.getElementById('msgBoasVindas').value.trim(),
-    dias: diasSelecionados,
-    servicos,
+    servicos: servicos.map(s => ({
+      nome: s.nome,
+      duracao_min: s.duracao_min,
+      preco: s.preco,
+      preco_valor: precoValor(s.preco),
+      profissionais: (s.profissionais || []).filter(id => ids.has(id))
+    })),
     atualizado_em: new Date().toISOString(),
   };
+  if (!consentimentoExistente) {
+    dados.consentimento_em = new Date().toISOString();
+    dados.consentimento_versao = TERMOS_VERSAO;
+  }
 
   const { error } = await sb.from('clinicas').upsert(dados, { onConflict: 'user_id' });
 
@@ -687,7 +875,7 @@ document.getElementById('consentCard').classList.remove('error');
   }
 
   showAlert('Configurações salvas com sucesso! ✅', 'success');
-  setTimeout(() => window.location.href = '/dashboard.html', 1500);
+  setTimeout(() => window.location.href = '/dashboard', 1200);
 }
 
 async function handleLogout() {
