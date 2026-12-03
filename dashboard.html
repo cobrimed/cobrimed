@@ -934,7 +934,7 @@ function confirm_inline(m){return window.confirm(m)}
 function renderAgenda(){
   const agora=Date.now();
   let l=AG.slice();
-  if(AGMODE==='fut') l=l.filter(x=>new Date(x.fim)>=agora&&!['cancelado'].includes(x.status));
+  if(AGMODE==='fut') l=l.filter(x=>new Date(x.fim)>=agora);
   if(AGMODE==='ant') l=l.filter(x=>new Date(x.fim)<agora).reverse();
   if(!l.length){$('ag-list').innerHTML='<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Nada por aqui</div><div class="empty-sub">As consultas marcadas pelo WhatsApp aparecem nesta lista.</div></div>';return}
   let out='',last='';
