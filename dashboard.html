@@ -996,6 +996,27 @@ async function openConv(id){
   $('cv-thread').innerHTML=(data||[]).map(m=>`<div class="msg ${m.autor}">${esc(m.texto)}<small>${m.autor==='ia'?'IA':m.autor==='equipe'?'Equipe':'Paciente'} · ${fHora(m.criado_em)}</small></div>`).join('')||'<div class="empty-sub">Sem mensagens.</div>';
   $('cv-thread').scrollTop=1e9;
 }
+async function pollThread(){
+  if(!SEL) return;
+  const th=$('cv-thread'); if(!th) return;
+  const near=th.scrollHeight-th.scrollTop-th.clientHeight<80;
+  const {data}=await sb.from('mensagens').select('*').eq('conversa_id',SEL).order('criado_em');
+  if(!data) return;
+  th.innerHTML=data.map(m=>`<div class="msg ${m.autor}">${esc(m.texto)}<small>${m.autor==='ia'?'IA':m.autor==='equipe'?'Equipe':'Paciente'} · ${fHora(m.criado_em)}</small></div>`).join('')||'<div class="empty-sub">Sem mensagens.</div>';
+  if(near) th.scrollTop=1e9;
+}
+let POLLING=false;
+async function poll(){
+  if(POLLING||document.hidden||!CL||!CL.id) return;
+  const ae=document.activeElement;
+  if(ae&&(ae.tagName==='TEXTAREA'||(ae.tagName==='INPUT'&&ae.type!=='checkbox'))) return;
+  if([...document.querySelectorAll('#q-pend textarea')].some(t=>t.value.trim())) return;
+  POLLING=true;
+  try{ await loadAll(); await pollThread(); }catch(e){}
+  POLLING=false;
+}
+setInterval(poll,8000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 async function setConv(id,status){await sb.from('conversas').update({status}).eq('id',id);await loadAll();openConv(id)}
 function renderPac(){
   if(!PC.length){$('pc-list').innerHTML='<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-title">Nenhum paciente ainda</div></div>';return}
