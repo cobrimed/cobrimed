@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cobrimed — Painel</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -593,6 +596,33 @@ body {
 .cal-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .cal-toggle{margin-left:auto;font-size:12.5px;color:var(--text2);display:flex;align-items:center;gap:6px}
 @media(max-width:700px){.cal-c{min-height:64px;padding:3px}.cal-chip{font-size:9.5px;padding:0 3px}}
+.av-wrap{position:relative;margin-left:auto;margin-right:12px}
+.av-btn{position:relative;background:var(--white);border:1px solid var(--border2);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:15px;line-height:1}
+.av-btn:hover{border-color:var(--gold-br);background:var(--gold-bg)}
+.av-badge{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border-radius:10px;font:600 10px 'DM Mono',monospace;padding:2px 6px}
+.av-panel{position:absolute;right:0;top:44px;width:340px;max-width:92vw;max-height:70vh;overflow:auto;background:var(--white);border:1px solid var(--border2);border-radius:12px;box-shadow:0 12px 32px rgba(14,24,32,.18);z-index:60}
+.av-h{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--white)}
+.av-i{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);cursor:pointer;font-size:13px;color:var(--text2)}
+.av-i.nao{background:var(--gold-bg)}
+.av-i small{color:var(--text3);font-size:11px}
+.av-vazio{padding:18px;text-align:center;color:var(--text3);font-size:13px}
+.md{position:fixed;inset:0;background:rgba(8,14,20,.55);display:flex;align-items:center;justify-content:center;z-index:80;padding:16px}
+.md[hidden]{display:none}
+.md-box{background:var(--white);border-radius:14px;padding:20px;width:420px;max-width:100%;max-height:92vh;overflow:auto}
+.md-box h3{font:600 18px 'Cormorant Garamond',serif;margin:0 0 12px}
+.md-box label{display:block;font-size:12px;color:var(--text3);margin-bottom:10px}
+.md-box input,.md-box select{display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--border2);border-radius:8px;font:400 14px 'Outfit',sans-serif;background:var(--white);color:var(--text)}
+.md-box .md-chk{display:flex;align-items:center;gap:8px;color:var(--text2)}
+.md-box .md-chk input{width:auto;margin:0}
+.md-row{display:flex;gap:10px}.md-row label{flex:1;min-width:0}
+.md-act{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.md-err{color:var(--red);font-size:12.5px;min-height:16px;margin-bottom:6px}
+.cal-add{display:none;float:right;color:var(--text3);font-weight:700;padding:0 4px;border-radius:4px}
+.cal-c:hover .cal-add{display:inline-block}
+.cal-add:hover{background:var(--navy);color:var(--gold-l)}
+.cal-chip.bloq{background:#8A94A3!important}
+.a-bloq{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);border-left:4px solid #8A94A3;background:var(--cream);font-size:13px;color:var(--text2)}
+.a-bloq .grow{flex:1;min-width:0}
 .day-h{font:500 10.5px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:12px 18px 6px;background:var(--cream);border-bottom:1px solid var(--border)}
 .a-actions{display:flex;gap:6px;flex-wrap:wrap}
 .a-obs{font-size:11.5px;color:var(--text2);background:var(--gold-bg);border-left:2px solid var(--gold);padding:4px 8px;margin-top:5px;border-radius:0 6px 6px 0}
@@ -692,8 +722,10 @@ body {
     <div class="topbar">
       <div class="topbar-title" id="topbar-title">Visão geral</div>
       <div class="topbar-date" id="topbar-date"></div>
+      <div class="av-wrap"><button class="av-btn" id="av-btn" title="Avisos">🔔<span class="av-badge" id="av-badge" hidden>0</span></button><div class="av-panel" id="av-panel" hidden></div></div>
       <div class="status-pill"><div class="status-dot"></div>Sistema ativo</div>
     </div>
+    <div class="md" id="md" hidden><div class="md-box" id="md-body"></div></div>
 
     <!-- Content -->
     <div class="content view" id="v-inicio">
@@ -801,7 +833,7 @@ body {
     </div>
 
     <div class="content view" id="v-agenda" hidden>
-      <div class="toolbar"><button class="btn" id="cal-prev">‹</button><strong id="cal-titulo" style="min-width:160px;text-align:center"></strong><button class="btn" id="cal-next">›</button><button class="btn" id="cal-hoje">Hoje</button><label class="cal-toggle"><input type="checkbox" id="cal-can"/> Mostrar cancelados</label></div>
+      <div class="toolbar"><button class="btn" id="cal-prev">‹</button><strong id="cal-titulo" style="min-width:160px;text-align:center"></strong><button class="btn" id="cal-next">›</button><button class="btn" id="cal-hoje">Hoje</button><button class="btn pri" id="ag-novo">+ Novo agendamento</button><button class="btn" id="ag-bloq">Bloquear horário</button><label class="cal-toggle"><input type="checkbox" id="cal-can"/> Mostrar cancelados</label></div>
       <div id="cal-leg" class="cal-leg"></div>
       <div class="panel cal-wrap"><div class="cal-head"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div><div id="cal-grid" class="cal-grid"></div></div>
       <div class="panel" style="margin-top:16px"><div id="ag-list"></div></div>
@@ -863,7 +895,7 @@ async function init() {
   // Dados gravados da clínica (fonte principal); metadata do cadastro só como reserva
   let clinica = null;
   try {
-    const r = await sb.from('clinicas').select('id, nome, profissional, servicos, dias, horarios, fuso').eq('user_id', user.id).maybeSingle();
+    const r = await sb.from('clinicas').select('id, nome, profissional, profissionais, servicos, dias, horarios, fuso').eq('user_id', user.id).maybeSingle();
     clinica = r.data || null;
   } catch (e) { console.error(e); }
 
@@ -919,13 +951,15 @@ const fTel=t=>t?'+'+t:'';
 const STAT={agendado:['Agendado','b-pend'],confirmado:['Confirmado','b-ok'],cancelado:['Cancelado','b-cancel'],faltou:['Faltou','b-cancel'],concluido:['Concluído','b-new']};
 async function loadAll(){
   if(!CL||!CL.id) return;
-  const [a,c,p,f]=await Promise.all([
+  const [a,c,p,f,bq,avs]=await Promise.all([
     sb.from('agendamentos').select('*, pacientes(nome,telefone)').order('inicio'),
     sb.from('conversas').select('*, pacientes(nome)').order('ultima_msg_em',{ascending:false}),
     sb.from('pacientes').select('*').order('criado_em',{ascending:false}),
-    sb.from('faq_clinica').select('*').order('criado_em',{ascending:false})]);
-  AG=a.data||[];CV=c.data||[];PC=p.data||[];FQ=f.data||[];
-  renderHome();renderAgenda();renderConv();renderPac();renderFaq();
+    sb.from('faq_clinica').select('*').order('criado_em',{ascending:false}),
+    sb.from('bloqueios').select('*').order('inicio'),
+    sb.from('avisos').select('*').order('criado_em',{ascending:false}).limit(40)]);
+  AG=a.data||[];CV=c.data||[];PC=p.data||[];FQ=f.data||[];BLQ=bq.data||[];AV=avs.data||[];
+  renderHome();renderAgenda();renderConv();renderPac();renderFaq();renderAvisos();
 }
 function renderHome(){
   const hoje=chave(new Date()),agora=Date.now();
@@ -961,6 +995,7 @@ function renderAgenda(){
   const hojeK=chave(new Date());
   if(CALY===null){const p=hojeK.split('-').map(Number);CALY=p[0];CALM=p[1]-1;CALD=hojeK}
   const vis=AG.filter(x=>SHOWCAN||x.status!=='cancelado');
+  const BL=blocosPorDia();
   const by={};vis.forEach(x=>{const k=chave(x.inicio);(by[k]=by[k]||[]).push(x)});
   const ref=new Date(Date.UTC(CALY,CALM,1));
   {const t=ref.toLocaleDateString('pt-BR',{timeZone:'UTC',month:'long',year:'numeric'});$('cal-titulo').textContent=t.charAt(0).toUpperCase()+t.slice(1)}
@@ -969,14 +1004,15 @@ function renderAgenda(){
   for(let i=0;i<first;i++)cells+='<div class="cal-c off"></div>';
   for(let d=1;d<=dim;d++){
     const k=CALY+'-'+pad2(CALM+1)+'-'+pad2(d),L=by[k]||[];
-    cells+=`<div class="cal-c${k===hojeK?' hoje':''}${k===CALD?' sel':''}" onclick="selDia('${k}')"><div class="cal-n">${d}</div>${L.slice(0,3).map(x=>`<div class="cal-chip${x.status==='cancelado'?' can':''}" style="background:${profCor(x.profissional_nome)}" title="${esc(x.pacientes?.nome||'')} · ${esc(x.profissional_nome||'')}">${fHora(x.inicio)} ${esc((x.pacientes?.nome||'Paciente').split(' ')[0])}</div>`).join('')}${L.length>3?`<div class="cal-more">+${L.length-3} mais</div>`:''}</div>`;
+    cells+=`<div class="cal-c${k===hojeK?' hoje':''}${k===CALD?' sel':''}" onclick="selDia('${k}')"><div class="cal-n">${d}<span class="cal-add" onclick="event.stopPropagation();novoAg('${k}')" title="Agendar neste dia">+</span></div>${L.slice(0,3).map(x=>`<div class="cal-chip${x.status==='cancelado'?' can':''}" style="background:${profCor(x.profissional_nome)}" title="${esc(x.pacientes?.nome||'')} · ${esc(x.profissional_nome||'')}">${fHora(x.inicio)} ${esc((x.pacientes?.nome||'Paciente').split(' ')[0])}</div>`).join('')}${(BL[k]||[]).slice(0,2).map(b=>`<div class="cal-chip bloq" title="${esc(b.motivo||'Bloqueado')}">⛔ ${esc(b.motivo||'Bloqueado')}</div>`).join('')}${L.length>3?`<div class="cal-more">+${L.length-3} mais</div>`:''}</div>`;
   }
   $('cal-grid').innerHTML=cells;
   $('cal-leg').innerHTML=profNomes().map(n=>`<span><i style="background:${profCor(n)}"></i>${esc(n)}</span>`).join('');
   const dia=(by[CALD]||[]).slice().sort((a,b)=>new Date(a.inicio)-new Date(b.inicio));
   const tit=new Date(CALD+'T12:00:00Z').toLocaleDateString('pt-BR',{timeZone:'UTC',weekday:'long',day:'2-digit',month:'long'});
   const ocultos=AG.filter(x=>chave(x.inicio)===CALD&&x.status==='cancelado').length;
-  let out=`<div class="day-h">${esc(tit)}${ocultos&&!SHOWCAN?' · '+ocultos+' cancelada'+(ocultos>1?'s':'')+' oculta'+(ocultos>1?'s':''):''}</div>`;
+  let out=`<div class="day-h" style="display:flex;justify-content:space-between;align-items:center"><span>${esc(tit)}${ocultos&&!SHOWCAN?' · '+ocultos+' cancelada'+(ocultos>1?'s':'')+' oculta'+(ocultos>1?'s':''):''}</span><button class="btn sm pri" onclick="novoAg('${CALD}')">+ Agendar neste dia</button></div>`;
+  (BL[CALD]||[]).forEach(b=>{const pn=b.profissional_id?((CL.profissionais||[]).find(p=>p.id===b.profissional_id)||{}).nome||'Profissional':'Todos os profissionais';out+=`<div class="a-bloq"><span>⛔</span><div class="grow"><strong>${esc(b.motivo||'Horário bloqueado')}</strong> · ${esc(pn)}<br><small>${fHora(b.inicio)} – ${fHora(b.fim)}</small></div><button class="btn sm danger" onclick="delBloq('${b.id}')">Remover</button></div>`});
   out+=dia.length?dia.map(rowAg).join(''):'<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Nada neste dia</div><div class="empty-sub">As consultas marcadas pelo WhatsApp aparecem aqui.</div></div>';
   $('ag-list').innerHTML=out;
 }
@@ -996,6 +1032,116 @@ async function openConv(id){
   $('cv-thread').innerHTML=(data||[]).map(m=>`<div class="msg ${m.autor}">${esc(m.texto)}<small>${m.autor==='ia'?'IA':m.autor==='equipe'?'Equipe':'Paciente'} · ${fHora(m.criado_em)}</small></div>`).join('')||'<div class="empty-sub">Sem mensagens.</div>';
   $('cv-thread').scrollTop=1e9;
 }
+
+// ── Novo agendamento, bloqueios e avisos ──
+let BLQ=[],AV=[];
+function blocosPorDia(){
+  const m={};
+  BLQ.forEach(b=>{
+    const k0=chave(b.inicio),k1=chave(new Date(new Date(b.fim).getTime()-1));
+    let d=new Date(k0+'T12:00:00Z');
+    for(let i=0;i<62;i++){const k=d.toISOString().slice(0,10);(m[k]=m[k]||[]).push(b);if(k>=k1)break;d=new Date(d.getTime()+864e5)}
+  });
+  return m;
+}
+function localToISO(d,t){
+  const g=new Date(d+'T'+t+':00Z');
+  const f=new Intl.DateTimeFormat('en-CA',{timeZone:tz(),hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const p=Object.fromEntries(f.formatToParts(g).map(x=>[x.type,x.value]));
+  const asUTC=Date.UTC(+p.year,+p.month-1,+p.day,(+p.hour)%24,+p.minute,+p.second);
+  return new Date(g.getTime()-(asUTC-g.getTime())).toISOString();
+}
+function abreModal(h){$('md-body').innerHTML=h;$('md').hidden=false}
+function fechaModal(){$('md').hidden=true}
+$('md').addEventListener('click',e=>{if(e.target.id==='md')fechaModal()});
+function profsDoServico(nome){
+  const cl=CL||{},profs=cl.profissionais||[],s=(cl.servicos||[]).find(x=>x.nome===nome),ids=(s&&s.profissionais)||[];
+  return ids.length?profs.filter(p=>ids.includes(p.id)):profs;
+}
+function novoAg(dia){
+  const sv=(CL&&CL.servicos)||[];
+  if(!sv.length) return alert('Cadastre os serviços em Configurar primeiro.');
+  abreModal(`<h3>Novo agendamento</h3>
+  <label>Nome do paciente<input id="na-nome" autocomplete="off"></label>
+  <label>WhatsApp com código do país e DDD (ex.: 5565999990000)<input id="na-tel" inputmode="numeric" autocomplete="off"></label>
+  <label>Serviço<select id="na-serv">${sv.map(s=>`<option>${esc(s.nome)}</option>`).join('')}</select></label>
+  <label>Profissional<select id="na-prof"></select></label>
+  <div class="md-row"><label>Dia<input type="date" id="na-dia" value="${dia||chave(new Date())}"></label><label>Hora<input type="time" id="na-hora" value="09:00"></label></div>
+  <label>Observação (opcional)<input id="na-obs" autocomplete="off"></label>
+  <div id="md-err" class="md-err"></div>
+  <div class="md-act"><button class="btn" onclick="fechaModal()">Cancelar</button><button class="btn pri" id="na-ok">Agendar</button></div>`);
+  const fill=()=>{$('na-prof').innerHTML=profsDoServico($('na-serv').value).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')};
+  $('na-serv').onchange=fill;fill();
+  $('na-ok').onclick=salvaAg;
+}
+async function salvaAg(){
+  const v=id=>$(id).value.trim(),err=m=>{$('md-err').textContent=m};
+  const nome=v('na-nome'),tel=v('na-tel'),serv=$('na-serv').value,prof=$('na-prof').value,dia=v('na-dia'),hora=v('na-hora'),obs=v('na-obs');
+  if(!nome) return err('Informe o nome do paciente.');
+  if(tel.replace(/\D/g,'').length<10) return err('Informe o WhatsApp com código do país e DDD.');
+  if(!prof) return err('Cadastre os profissionais em Configurar.');
+  if(!dia||!hora) return err('Escolha o dia e a hora.');
+  $('na-ok').disabled=true;
+  const {data,error}=await sb.rpc('painel_criar_agendamento',{p_nome:nome,p_telefone:tel,p_servico:serv,p_profissional:prof,p_inicio_local:dia+'T'+hora,p_obs:obs||null});
+  $('na-ok').disabled=false;
+  if(error) return err('Não foi possível agendar: '+error.message);
+  if(!data||!data.ok){
+    const m={horario_ocupado:'Esse profissional já tem consulta nesse horário.',horario_bloqueado:'Esse horário está bloqueado.',horario_no_passado:'Esse horário já passou.',telefone_invalido:'WhatsApp inválido.',servico_invalido:'Serviço inválido.',profissional_invalido:'Profissional inválido.'};
+    return err(m[data&&data.erro]||'Não foi possível agendar.');
+  }
+  fechaModal();CALD=dia;const p=dia.split('-').map(Number);CALY=p[0];CALM=p[1]-1;await loadAll();
+}
+function novoBloq(dia){
+  const profs=(CL&&CL.profissionais)||[],d=dia||chave(new Date());
+  abreModal(`<h3>Bloquear horário</h3>
+  <label>Profissional<select id="nb-prof"><option value="">Todos os profissionais</option>${profs.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')}</select></label>
+  <div class="md-row"><label>De (dia)<input type="date" id="nb-dia" value="${d}"></label><label>Até (dia)<input type="date" id="nb-dia2" value="${d}"></label></div>
+  <label class="md-chk"><input type="checkbox" id="nb-todo"> Dia inteiro</label>
+  <div class="md-row"><label>Das<input type="time" id="nb-ini" value="12:00"></label><label>Às<input type="time" id="nb-fim" value="14:00"></label></div>
+  <label>Motivo (opcional)<input id="nb-mot" placeholder="Almoço, férias, compromisso…" autocomplete="off"></label>
+  <div id="md-err" class="md-err"></div>
+  <div class="md-act"><button class="btn" onclick="fechaModal()">Cancelar</button><button class="btn pri" id="nb-ok">Bloquear</button></div>`);
+  $('nb-todo').onchange=e=>{$('nb-ini').disabled=$('nb-fim').disabled=e.target.checked};
+  $('nb-ok').onclick=salvaBloq;
+}
+async function salvaBloq(){
+  const err=m=>{$('md-err').textContent=m};
+  const d1=$('nb-dia').value,d2=$('nb-dia2').value||d1,todo=$('nb-todo').checked;
+  const h1=todo?'00:00':$('nb-ini').value,h2=todo?'23:59':$('nb-fim').value;
+  if(!d1||!h1||!h2) return err('Escolha o dia e os horários.');
+  const ini=localToISO(d1,h1),fim=localToISO(d2,h2);
+  if(new Date(fim)<=new Date(ini)) return err('O fim precisa ser depois do início.');
+  const prof=$('nb-prof').value||null;
+  $('nb-ok').disabled=true;
+  const {error}=await sb.from('bloqueios').insert({clinica_id:CL.id,profissional_id:prof,inicio:ini,fim:fim,motivo:$('nb-mot').value.trim()||null});
+  $('nb-ok').disabled=false;
+  if(error) return err('Não foi possível bloquear: '+error.message);
+  const conf=AG.filter(a=>['agendado','confirmado'].includes(a.status)&&(!prof||a.profissional_id===prof)&&new Date(a.inicio)<new Date(fim)&&new Date(a.fim)>new Date(ini)).length;
+  fechaModal();CALD=d1;const p=d1.split('-').map(Number);CALY=p[0];CALM=p[1]-1;await loadAll();
+  if(conf) alert('Atenção: já existe(m) '+conf+' consulta(s) marcada(s) nesse período. O bloqueio vale só para novos agendamentos; as consultas antigas continuam na agenda.');
+}
+async function delBloq(id){await sb.from('bloqueios').delete().eq('id',id);await loadAll()}
+$('ag-novo').onclick=()=>novoAg(CALD);
+$('ag-bloq').onclick=()=>novoBloq(CALD);
+
+function renderAvisos(){
+  const nao=AV.filter(a=>!a.lido),bd=$('av-badge');
+  bd.textContent=nao.length>9?'9+':nao.length;bd.hidden=!nao.length;
+  document.title=(nao.length?'('+nao.length+') ':'')+'Cobrimed — Painel';
+  const ico={cancelamento:'❌',novo:'📅',pergunta:'❓',equipe:'🙋'};
+  $('av-panel').innerHTML='<div class="av-h"><strong>Avisos</strong>'+(nao.length?'<button class="btn sm" onclick="avLerTodos()">Marcar todos como lidos</button>':'')+'</div>'+
+   (AV.length?AV.map(a=>`<div class="av-i${a.lido?'':' nao'}" onclick="avAbre('${a.id}')"><span>${ico[a.tipo]||'🔔'}</span><div><div>${esc(a.texto)}</div><small>${new Date(a.criado_em).toLocaleString('pt-BR',{timeZone:tz(),day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div></div>`).join(''):'<div class="av-vazio">Nenhum aviso ainda.</div>');
+}
+async function avAbre(id){
+  const a=AV.find(x=>x.id===id);if(!a)return;
+  if(!a.lido) await sb.from('avisos').update({lido:true}).eq('id',id);
+  $('av-panel').hidden=true;
+  location.hash=a.tipo==='pergunta'?'perguntas':a.tipo==='equipe'?'conversas':'agenda';
+  await loadAll();
+}
+async function avLerTodos(){await sb.from('avisos').update({lido:true}).eq('lido',false);await loadAll()}
+$('av-btn').onclick=e=>{e.stopPropagation();$('av-panel').hidden=!$('av-panel').hidden};
+document.addEventListener('click',e=>{if(!e.target.closest('.av-wrap'))$('av-panel').hidden=true});
 async function pollThread(){
   if(!SEL) return;
   const th=$('cv-thread'); if(!th) return;
