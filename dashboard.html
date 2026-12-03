@@ -575,6 +575,24 @@ body {
 .btn.pri{background:var(--navy);color:var(--gold-l);border-color:var(--navy)}
 .btn.danger{color:var(--red)}
 .btn.sm{padding:4px 10px;font-size:11.5px}
+.cal-wrap{padding:0;overflow:hidden}
+.cal-head{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--cream);border-bottom:1px solid var(--border);font:500 10.5px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.cal-head span{padding:8px 6px;text-align:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-c{min-height:92px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:5px;cursor:pointer;min-width:0;overflow:hidden}
+.cal-c:nth-child(7n){border-right:0}
+.cal-c.off{background:var(--cream);cursor:default}
+.cal-c:not(.off):hover{background:var(--gold-bg)}
+.cal-c.sel{outline:2px solid var(--gold);outline-offset:-2px}
+.cal-n{font:600 12px 'DM Sans',sans-serif;color:var(--text2);margin-bottom:3px}
+.cal-c.hoje .cal-n{display:inline-block;background:var(--navy);color:var(--gold-l);border-radius:10px;padding:0 7px}
+.cal-chip{color:#fff;font-size:10.5px;line-height:1.35;border-radius:4px;padding:1px 5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-chip.can{opacity:.45;text-decoration:line-through}
+.cal-more{font-size:10.5px;color:var(--text3);margin-top:2px}
+.cal-leg{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 12px;font-size:12.5px;color:var(--text2)}
+.cal-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.cal-toggle{margin-left:auto;font-size:12.5px;color:var(--text2);display:flex;align-items:center;gap:6px}
+@media(max-width:700px){.cal-c{min-height:64px;padding:3px}.cal-chip{font-size:9.5px;padding:0 3px}}
 .day-h{font:500 10.5px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:12px 18px 6px;background:var(--cream);border-bottom:1px solid var(--border)}
 .a-actions{display:flex;gap:6px;flex-wrap:wrap}
 .a-obs{font-size:11.5px;color:var(--text2);background:var(--gold-bg);border-left:2px solid var(--gold);padding:4px 8px;margin-top:5px;border-radius:0 6px 6px 0}
@@ -783,8 +801,10 @@ body {
     </div>
 
     <div class="content view" id="v-agenda" hidden>
-      <div class="toolbar"><button class="btn" id="ag-prev">← Anteriores</button><button class="btn pri" id="ag-fut">Próximas</button><button class="btn" id="ag-all">Todas</button></div>
-      <div class="panel"><div id="ag-list"></div></div>
+      <div class="toolbar"><button class="btn" id="cal-prev">‹</button><strong id="cal-titulo" style="min-width:160px;text-align:center"></strong><button class="btn" id="cal-next">›</button><button class="btn" id="cal-hoje">Hoje</button><label class="cal-toggle"><input type="checkbox" id="cal-can"/> Mostrar cancelados</label></div>
+      <div id="cal-leg" class="cal-leg"></div>
+      <div class="panel cal-wrap"><div class="cal-head"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div><div id="cal-grid" class="cal-grid"></div></div>
+      <div class="panel" style="margin-top:16px"><div id="ag-list"></div></div>
     </div>
     <div class="content view" id="v-conversas" hidden>
       <div class="chat-wrap">
@@ -922,7 +942,7 @@ function renderHome(){
 }
 function rowAg(x){
   const st=STAT[x.status]||[x.status,'b-new'];
-  return `<div class="a-row"><div class="a-time">${fHora(x.inicio)}</div><div class="a-info"><div class="a-name">${esc(x.pacientes?.nome||'Paciente')} <span style="color:var(--text3);font-weight:400">· ${esc(fTel(x.pacientes?.telefone))}</span></div><div class="a-proc">${esc(x.servico_nome)} · ${esc(x.profissional_nome||'')} · ${x.duracao_min} min</div>${x.observacoes?`<div class="a-obs">${esc(x.observacoes)}</div>`:''}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="badge ${st[1]}">${st[0]}</span><div class="a-actions">${['agendado','confirmado'].includes(x.status)?`${x.status==='agendado'?`<button class="btn sm" onclick="setAg('${x.id}','confirmado')">Confirmar</button>`:''}<button class="btn sm" onclick="setAg('${x.id}','concluido')">Concluir</button><button class="btn sm" onclick="setAg('${x.id}','faltou')">Faltou</button><button class="btn sm danger" onclick="setAg('${x.id}','cancelado')">Cancelar</button>`:''}</div></div></div>`;
+  return `<div class="a-row" style="border-left:4px solid ${profCor(x.profissional_nome)}"><div class="a-time">${fHora(x.inicio)}</div><div class="a-info"><div class="a-name">${esc(x.pacientes?.nome||'Paciente')} <span style="color:var(--text3);font-weight:400">· ${esc(fTel(x.pacientes?.telefone))}</span></div><div class="a-proc">${esc(x.servico_nome)} · ${esc(x.profissional_nome||'')} · ${x.duracao_min} min</div>${x.observacoes?`<div class="a-obs">${esc(x.observacoes)}</div>`:''}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="badge ${st[1]}">${st[0]}</span><div class="a-actions">${['agendado','confirmado'].includes(x.status)?`${x.status==='agendado'?`<button class="btn sm" onclick="setAg('${x.id}','confirmado')">Confirmar</button>`:''}<button class="btn sm" onclick="setAg('${x.id}','concluido')">Concluir</button><button class="btn sm" onclick="setAg('${x.id}','faltou')">Faltou</button><button class="btn sm danger" onclick="setAg('${x.id}','cancelado')">Cancelar</button>`:''}</div></div></div>`;
 }
 async function setAg(id,status){
   if(status==='cancelado'&&!window.__c){ if(!confirm_inline('Cancelar esta consulta?')) return; }
@@ -931,18 +951,39 @@ async function setAg(id,status){
   await loadAll();
 }
 function confirm_inline(m){return window.confirm(m)}
+let CALY=null,CALM=0,CALD=null,SHOWCAN=false;
+const PALETA=['#1A4A8A','#C0392B','#1A7A4A','#B06010','#7B3FA0','#0E8A8A'];
+function profNomes(){const o=AG.slice().sort((a,b)=>String(a.criado_em).localeCompare(String(b.criado_em)));return [...new Set(o.map(a=>a.profissional_nome||'').filter(Boolean))]}
+function profCor(n){const i=profNomes().indexOf(n||'');return PALETA[(i<0?0:i)%PALETA.length]}
+const pad2=n=>String(n).padStart(2,'0');
+function selDia(k){CALD=k;renderAgenda()}
 function renderAgenda(){
-  const agora=Date.now();
-  let l=AG.slice();
-  if(AGMODE==='fut') l=l.filter(x=>new Date(x.fim)>=agora);
-  if(AGMODE==='ant') l=l.filter(x=>new Date(x.fim)<agora).reverse();
-  if(!l.length){$('ag-list').innerHTML='<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Nada por aqui</div><div class="empty-sub">As consultas marcadas pelo WhatsApp aparecem nesta lista.</div></div>';return}
-  let out='',last='';
-  l.forEach(x=>{const k=chave(x.inicio);if(k!==last){out+=`<div class="day-h">${esc(fDia(x.inicio))}</div>`;last=k}out+=rowAg(x)});
+  const hojeK=chave(new Date());
+  if(CALY===null){const p=hojeK.split('-').map(Number);CALY=p[0];CALM=p[1]-1;CALD=hojeK}
+  const vis=AG.filter(x=>SHOWCAN||x.status!=='cancelado');
+  const by={};vis.forEach(x=>{const k=chave(x.inicio);(by[k]=by[k]||[]).push(x)});
+  const ref=new Date(Date.UTC(CALY,CALM,1));
+  {const t=ref.toLocaleDateString('pt-BR',{timeZone:'UTC',month:'long',year:'numeric'});$('cal-titulo').textContent=t.charAt(0).toUpperCase()+t.slice(1)}
+  const first=ref.getUTCDay(),dim=new Date(Date.UTC(CALY,CALM+1,0)).getUTCDate();
+  let cells='';
+  for(let i=0;i<first;i++)cells+='<div class="cal-c off"></div>';
+  for(let d=1;d<=dim;d++){
+    const k=CALY+'-'+pad2(CALM+1)+'-'+pad2(d),L=by[k]||[];
+    cells+=`<div class="cal-c${k===hojeK?' hoje':''}${k===CALD?' sel':''}" onclick="selDia('${k}')"><div class="cal-n">${d}</div>${L.slice(0,3).map(x=>`<div class="cal-chip${x.status==='cancelado'?' can':''}" style="background:${profCor(x.profissional_nome)}" title="${esc(x.pacientes?.nome||'')} · ${esc(x.profissional_nome||'')}">${fHora(x.inicio)} ${esc((x.pacientes?.nome||'Paciente').split(' ')[0])}</div>`).join('')}${L.length>3?`<div class="cal-more">+${L.length-3} mais</div>`:''}</div>`;
+  }
+  $('cal-grid').innerHTML=cells;
+  $('cal-leg').innerHTML=profNomes().map(n=>`<span><i style="background:${profCor(n)}"></i>${esc(n)}</span>`).join('');
+  const dia=(by[CALD]||[]).slice().sort((a,b)=>new Date(a.inicio)-new Date(b.inicio));
+  const tit=new Date(CALD+'T12:00:00Z').toLocaleDateString('pt-BR',{timeZone:'UTC',weekday:'long',day:'2-digit',month:'long'});
+  const ocultos=AG.filter(x=>chave(x.inicio)===CALD&&x.status==='cancelado').length;
+  let out=`<div class="day-h">${esc(tit)}${ocultos&&!SHOWCAN?' · '+ocultos+' cancelada'+(ocultos>1?'s':'')+' oculta'+(ocultos>1?'s':''):''}</div>`;
+  out+=dia.length?dia.map(rowAg).join(''):'<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Nada neste dia</div><div class="empty-sub">As consultas marcadas pelo WhatsApp aparecem aqui.</div></div>';
   $('ag-list').innerHTML=out;
-  ['prev','fut','all'].forEach(k=>$('ag-'+k).classList.toggle('pri',(k==='prev'&&AGMODE==='ant')||(k==='fut'&&AGMODE==='fut')||(k==='all'&&AGMODE==='all')));
 }
-$('ag-prev').onclick=()=>{AGMODE='ant';renderAgenda()};$('ag-fut').onclick=()=>{AGMODE='fut';renderAgenda()};$('ag-all').onclick=()=>{AGMODE='all';renderAgenda()};
+function mudaMes(n){const d=new Date(Date.UTC(CALY,CALM+n,1));CALY=d.getUTCFullYear();CALM=d.getUTCMonth();renderAgenda()}
+$('cal-prev').onclick=()=>mudaMes(-1);$('cal-next').onclick=()=>mudaMes(1);
+$('cal-hoje').onclick=()=>{CALY=null;renderAgenda()};
+$('cal-can').onchange=e=>{SHOWCAN=e.target.checked;renderAgenda()};
 function renderConv(){
   if(!CV.length){$('cv-list').innerHTML='<div class="empty-state"><div class="empty-icon">💬</div><div class="empty-title">Nenhuma conversa ainda</div></div>';return}
   $('cv-list').innerHTML=CV.map(x=>`<div class="c-row ${SEL===x.id?'sel':''}" onclick="openConv('${x.id}')"><div class="c-av">${esc((x.pacientes?.nome||'?')[0]).toUpperCase()}</div><div class="c-info"><div class="c-name">${esc(x.pacientes?.nome||fTel(x.telefone))} ${x.status==='humano'?'<span class="badge b-pend">Equipe</span>':'<span class="badge b-auto">IA</span>'}</div><div class="c-msg">${esc(fTel(x.telefone))}</div></div><div class="c-right"><span class="c-time">${new Date(x.ultima_msg_em).toLocaleDateString('pt-BR',{timeZone:tz(),day:'2-digit',month:'2-digit'})} ${fHora(x.ultima_msg_em)}</span></div></div>`).join('');
