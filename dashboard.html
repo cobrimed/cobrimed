@@ -589,7 +589,7 @@ body {
 .cal-c.sel{outline:2px solid var(--gold);outline-offset:-2px}
 .cal-n{font:600 12px 'DM Sans',sans-serif;color:var(--text2);margin-bottom:3px}
 .cal-c.hoje .cal-n{display:inline-block;background:var(--navy);color:var(--gold-l);border-radius:10px;padding:0 7px}
-.cal-chip{color:#fff;font-size:10.5px;line-height:1.35;border-radius:4px;padding:1px 5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-chip{color:#fff;font-size:10.5px;line-height:1.35;border-radius:4px;padding:1px 5px;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
 .cal-chip.can{opacity:.45;text-decoration:line-through}
 .cal-more{font-size:10.5px;color:var(--text3);margin-top:2px}
 .cal-leg{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 12px;font-size:12.5px;color:var(--text2)}
@@ -976,7 +976,7 @@ function renderHome(){
 }
 function rowAg(x){
   const st=STAT[x.status]||[x.status,'b-new'];
-  return `<div class="a-row" style="border-left:4px solid ${profCor(x.profissional_nome)}"><div class="a-time">${fHora(x.inicio)}</div><div class="a-info"><div class="a-name">${esc(x.pacientes?.nome||'Paciente')} <span style="color:var(--text3);font-weight:400">· ${esc(fTel(x.pacientes?.telefone))}</span></div><div class="a-proc">${esc(x.servico_nome)} · ${esc(x.profissional_nome||'')} · ${x.duracao_min} min</div>${x.observacoes?`<div class="a-obs">${esc(x.observacoes)}</div>`:''}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="badge ${st[1]}">${st[0]}</span><div class="a-actions">${['agendado','confirmado'].includes(x.status)?`${x.status==='agendado'?`<button class="btn sm" onclick="setAg('${x.id}','confirmado')">Confirmar</button>`:''}<button class="btn sm" onclick="setAg('${x.id}','concluido')">Concluir</button><button class="btn sm" onclick="setAg('${x.id}','faltou')">Faltou</button><button class="btn sm danger" onclick="setAg('${x.id}','cancelado')">Cancelar</button>`:''}</div></div></div>`;
+  return `<div class="a-row" style="border-left:4px solid ${profCor(x.profissional_nome)}"><div class="a-time">${fHora(x.inicio)}</div><div class="a-info"><div class="a-name">${esc(x.pacientes?.nome||'Paciente')} <span style="color:var(--text3);font-weight:400">· ${esc(fTel(x.pacientes?.telefone))}</span></div><div class="a-proc">${esc(x.servico_nome)} · ${esc(x.profissional_nome||'')} · ${x.duracao_min} min</div>${x.observacoes?`<div class="a-obs">${esc(x.observacoes)}</div>`:''}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="badge ${st[1]}">${st[0]}</span><div class="a-actions">${['agendado','confirmado'].includes(x.status)?`${x.status==='agendado'?`<button class="btn sm" onclick="setAg('${x.id}','confirmado')">Confirmar</button>`:''}<button class="btn sm" onclick="editaAg('${x.id}')">Editar</button><button class="btn sm" onclick="setAg('${x.id}','concluido')">Concluir</button><button class="btn sm" onclick="setAg('${x.id}','faltou')">Faltou</button><button class="btn sm danger" onclick="setAg('${x.id}','cancelado')">Cancelar</button>`:''}</div></div></div>`;
 }
 async function setAg(id,status){
   if(status==='cancelado'&&!window.__c){ if(!confirm_inline('Cancelar esta consulta?')) return; }
@@ -989,6 +989,7 @@ let CALY=null,CALM=0,CALD=null,SHOWCAN=false;
 const PALETA=['#1A4A8A','#C0392B','#1A7A4A','#B06010','#7B3FA0','#0E8A8A'];
 function profNomes(){const o=AG.slice().sort((a,b)=>String(a.criado_em).localeCompare(String(b.criado_em)));return [...new Set(o.map(a=>a.profissional_nome||'').filter(Boolean))]}
 function profCor(n){const i=profNomes().indexOf(n||'');return PALETA[(i<0?0:i)%PALETA.length]}
+const hCurta=d=>fHora(d).replace(/^0/,'').replace(/h00$/,'h');
 const pad2=n=>String(n).padStart(2,'0');
 function selDia(k){CALD=k;renderAgenda()}
 function renderAgenda(){
@@ -1004,7 +1005,7 @@ function renderAgenda(){
   for(let i=0;i<first;i++)cells+='<div class="cal-c off"></div>';
   for(let d=1;d<=dim;d++){
     const k=CALY+'-'+pad2(CALM+1)+'-'+pad2(d),L=by[k]||[];
-    cells+=`<div class="cal-c${k===hojeK?' hoje':''}${k===CALD?' sel':''}" onclick="selDia('${k}')"><div class="cal-n">${d}<span class="cal-add" onclick="event.stopPropagation();novoAg('${k}')" title="Agendar neste dia">+</span></div>${L.slice(0,3).map(x=>`<div class="cal-chip${x.status==='cancelado'?' can':''}" style="background:${profCor(x.profissional_nome)}" title="${esc(x.pacientes?.nome||'')} · ${esc(x.profissional_nome||'')}">${fHora(x.inicio)} ${esc((x.pacientes?.nome||'Paciente').split(' ')[0])}</div>`).join('')}${(BL[k]||[]).slice(0,2).map(b=>`<div class="cal-chip bloq" title="${esc(b.motivo||'Bloqueado')}">⛔ ${esc(b.motivo||'Bloqueado')}</div>`).join('')}${L.length>3?`<div class="cal-more">+${L.length-3} mais</div>`:''}</div>`;
+    cells+=`<div class="cal-c${k===hojeK?' hoje':''}${k===CALD?' sel':''}" onclick="selDia('${k}')"><div class="cal-n">${d}<span class="cal-add" onclick="event.stopPropagation();novoAg('${k}')" title="Agendar neste dia">+</span></div>${L.slice(0,3).map(x=>`<div class="cal-chip${x.status==='cancelado'?' can':''}" style="background:${profCor(x.profissional_nome)}" title="${esc(x.pacientes?.nome||'')} · ${esc(x.profissional_nome||'')}">${hCurta(x.inicio)} · ${esc((x.pacientes?.nome||'Paciente').split(' ')[0])} · ${esc(x.servico_nome||'')}</div>`).join('')}${(BL[k]||[]).slice(0,2).map(b=>`<div class="cal-chip bloq" title="${esc(b.motivo||'Bloqueado')}">⛔ ${esc(b.motivo||'Bloqueado')}</div>`).join('')}${L.length>3?`<div class="cal-more">+${L.length-3} mais</div>`:''}</div>`;
   }
   $('cal-grid').innerHTML=cells;
   $('cal-leg').innerHTML=profNomes().map(n=>`<span><i style="background:${profCor(n)}"></i>${esc(n)}</span>`).join('');
@@ -1034,7 +1035,7 @@ async function openConv(id){
 }
 
 // ── Novo agendamento, bloqueios e avisos ──
-let BLQ=[],AV=[];
+let BLQ=[],AV=[],EDIT_ID=null;
 function blocosPorDia(){
   const m={};
   BLQ.forEach(b=>{
@@ -1058,22 +1059,24 @@ function profsDoServico(nome){
   const cl=CL||{},profs=cl.profissionais||[],s=(cl.servicos||[]).find(x=>x.nome===nome),ids=(s&&s.profissionais)||[];
   return ids.length?profs.filter(p=>ids.includes(p.id)):profs;
 }
-function novoAg(dia){
+function novoAg(dia,ed){
   const sv=(CL&&CL.servicos)||[];
   if(!sv.length) return alert('Cadastre os serviços em Configurar primeiro.');
-  abreModal(`<h3>Novo agendamento</h3>
-  <label>Nome do paciente<input id="na-nome" autocomplete="off"></label>
-  <label>WhatsApp com código do país e DDD (ex.: 5565999990000)<input id="na-tel" inputmode="numeric" autocomplete="off"></label>
-  <label>Serviço<select id="na-serv">${sv.map(s=>`<option>${esc(s.nome)}</option>`).join('')}</select></label>
+  EDIT_ID=ed?ed.id:null;
+  abreModal(`<h3>${ed?'Editar':'Novo'} agendamento</h3>
+  <label>Nome do paciente<input id="na-nome" autocomplete="off" value="${esc(ed&&ed.pacientes?ed.pacientes.nome||'':'')}"></label>
+  <label>WhatsApp com código do país e DDD (ex.: 5565999990000)<input id="na-tel" inputmode="numeric" autocomplete="off" value="${esc(ed&&ed.pacientes?ed.pacientes.telefone||'':'')}"></label>
+  <label>Serviço<select id="na-serv">${sv.map(s=>`<option${ed&&ed.servico_nome===s.nome?' selected':''}>${esc(s.nome)}</option>`).join('')}</select></label>
   <label>Profissional<select id="na-prof"></select></label>
-  <div class="md-row"><label>Dia<input type="date" id="na-dia" value="${dia||chave(new Date())}"></label><label>Hora<input type="time" id="na-hora" value="09:00"></label></div>
-  <label>Observação (opcional)<input id="na-obs" autocomplete="off"></label>
+  <div class="md-row"><label>Dia<input type="date" id="na-dia" value="${ed?chave(ed.inicio):(dia||chave(new Date()))}"></label><label>Hora<input type="time" id="na-hora" value="${ed?new Date(ed.inicio).toLocaleTimeString('en-GB',{timeZone:tz(),hour:'2-digit',minute:'2-digit'}):'09:00'}"></label></div>
+  <label>Observação (opcional)<input id="na-obs" autocomplete="off" value="${esc(ed?ed.observacoes||'':'')}"></label>
   <div id="md-err" class="md-err"></div>
-  <div class="md-act"><button class="btn" onclick="fechaModal()">Cancelar</button><button class="btn pri" id="na-ok">Agendar</button></div>`);
-  const fill=()=>{$('na-prof').innerHTML=profsDoServico($('na-serv').value).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')};
+  <div class="md-act"><button class="btn" onclick="fechaModal()">Cancelar</button><button class="btn pri" id="na-ok">${ed?'Salvar alterações':'Agendar'}</button></div>`);
+  const fill=()=>{$('na-prof').innerHTML=profsDoServico($('na-serv').value).map(p=>`<option value="${esc(p.id)}"${ed&&ed.profissional_id===p.id?' selected':''}>${esc(p.nome)}</option>`).join('')};
   $('na-serv').onchange=fill;fill();
   $('na-ok').onclick=salvaAg;
 }
+function editaAg(id){const x=AG.find(a=>a.id===id);if(x)novoAg(null,x)}
 async function salvaAg(){
   const v=id=>$(id).value.trim(),err=m=>{$('md-err').textContent=m};
   const nome=v('na-nome'),tel=v('na-tel'),serv=$('na-serv').value,prof=$('na-prof').value,dia=v('na-dia'),hora=v('na-hora'),obs=v('na-obs');
@@ -1082,11 +1085,12 @@ async function salvaAg(){
   if(!prof) return err('Cadastre os profissionais em Configurar.');
   if(!dia||!hora) return err('Escolha o dia e a hora.');
   $('na-ok').disabled=true;
-  const {data,error}=await sb.rpc('painel_criar_agendamento',{p_nome:nome,p_telefone:tel,p_servico:serv,p_profissional:prof,p_inicio_local:dia+'T'+hora,p_obs:obs||null});
+  const args={p_nome:nome,p_telefone:tel,p_servico:serv,p_profissional:prof,p_inicio_local:dia+'T'+hora,p_obs:obs||null};
+  const {data,error}=EDIT_ID?await sb.rpc('painel_editar_agendamento',Object.assign({p_id:EDIT_ID},args)):await sb.rpc('painel_criar_agendamento',args);
   $('na-ok').disabled=false;
-  if(error) return err('Não foi possível agendar: '+error.message);
+  if(error) return err('Não foi possível salvar: '+error.message);
   if(!data||!data.ok){
-    const m={horario_ocupado:'Esse profissional já tem consulta nesse horário.',horario_bloqueado:'Esse horário está bloqueado.',horario_no_passado:'Esse horário já passou.',telefone_invalido:'WhatsApp inválido.',servico_invalido:'Serviço inválido.',profissional_invalido:'Profissional inválido.'};
+    const m={horario_ocupado:'Esse profissional já tem consulta nesse horário.',horario_bloqueado:'Esse horário está bloqueado.',horario_no_passado:'Esse horário já passou.',telefone_invalido:'WhatsApp inválido.',servico_invalido:'Serviço inválido.',profissional_invalido:'Profissional inválido.',nao_encontrado:'Consulta não encontrada.'};
     return err(m[data&&data.erro]||'Não foi possível agendar.');
   }
   fechaModal();CALD=dia;const p=dia.split('-').map(Number);CALY=p[0];CALM=p[1]-1;await loadAll();
